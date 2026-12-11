@@ -12,7 +12,8 @@ const lifts = {
   bench: { w: 60, log: [{ d: '2026-12-07', w: 60, r: [13, 11, 10] }] },
   incline_db: { w: 20, log: [{ d: '2026-12-07', w: 20, r: [7, 6, 6] }] },
   machine_ohp: { w: 40, log: [{ d: '2026-12-07', w: 40, r: [10, 9] }] },
-  cable_lat: { w: 10, log: ['2026-11-30', '2026-12-03', '2026-12-07'].map(d => ({ d, w: 10, r: [10, 9] })) },
+  oh_tri: { w: 20, log: [{ d: '2026-12-07', w: 20, r: [16, 14] }] }, // stack moves in 5 kg plates
+  cable_lat: { w: 10, log: ['2026-11-30', '2026-12-03', '2026-12-07'].map(d => ({ d, w: 5, r: [15, 14] })) },
 };
 // Sample month for the calendar: Tue 1 Dec to Sat 12 Dec, Wednesday 9th missed.
 const sessions = {};
@@ -58,7 +59,8 @@ function mock(seed) {
     assert.match(text, /Up from 60 kg: you hit 13 reps/);
     assert.match(text, /17\.5 kg each/, 'incline DB should drop to 17.5 after 7 reps');
     assert.match(text, /aim 11/, 'shoulder press should aim one rep more');
-    assert.match(text, /Stuck at 10 reps for 3 sessions/);
+    assert.match(text, /Stuck at 15 reps for 3 sessions/, 'light raises climb to 20 reps before adding weight');
+    assert.match(text, /25 kg[^]*Up from 20 kg: you hit 16 reps/, 'cable stacks go up 5 kg');
     assert.match(text, /Warm-up sets: 32\.5 × 10, 45 × 5, 52\.5 × 2/);
     assert.equal(await page.getAttribute('#ww', 'aria-valuenow'), '62.5');
     if (scheme === 'light') {
@@ -79,7 +81,10 @@ function mock(seed) {
     await page.screenshot({ path: path.join(out, `days-${scheme}.png`) });
     await page.click('#daylist [data-day="5"]'); await page.waitForTimeout(800);
     assert.equal(await page.textContent('#htitle'), 'Friday');
-    assert.match(await page.textContent('#train'), /Pull-up/);
+    assert.match(await page.textContent('#train'), /Close-grip lat pulldown[^]*Pull-up negatives/);
+    await page.click('#daybtn'); await page.click('#daylist [data-day="6"]'); await page.waitForTimeout(800);
+    assert.match(await page.textContent('#train'), /Knee rule[^]*Hip abduction machine/);
+    await page.screenshot({ path: path.join(out, `legs-${scheme}.png`), fullPage: true });
     await page.click('#daybtn'); await page.click('#daylist [data-day="1"]'); await page.waitForTimeout(800);
     await page.click('a[data-v=calendar]');
     await page.waitForTimeout(900); await page.click('[data-date="2026-12-09"]');

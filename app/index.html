@@ -304,13 +304,13 @@ const sess = () => S.sessions[today()];
 const preview = () => { const s = sess(); return s && s.day !== S.day; };
 const setsOf = id => (!preview() && sess()?.sets?.[id]) || [];
 
-// Progression: set 1 decides. 13+ reps: add weight. Under 8: drop. Otherwise beat set 1 by one rep.
+// Progression: set 1 decides. 13+ reps (ex.top, e.g. 20 for light raises): add weight. Under 8: drop. Otherwise beat set 1 by one rep.
 function next(id) {
-  const ex = exOf(id), log = prevLog(id), last = log.at(-1), inc = ex.inc ?? 2.5;
+  const ex = exOf(id), log = prevLog(id), last = log.at(-1), inc = ex.inc ?? 2.5, top = ex.top ?? 13;
   if (!last) return { w: S.lifts[id]?.w ?? null, tag: 'new', why: '' };
   const r = last.r[0] ?? 0;
-  if (ex.kind === 'bw') return r >= 13 ? { w: null, tag: 'up', target: r + 1, why: `You hit ${r}. Tell Claude so it can give you a harder version.` } : { w: null, tag: 'hold', target: r + 1, why: `Last time ${r}. Aim for ${r + 1}.` };
-  if (r >= 13) return { w: last.w + inc, tag: 'up', target: 8, why: `Up from ${kg(last.w)} kg: you hit ${r} reps.` };
+  if (ex.kind === 'bw') return r >= top ? { w: null, tag: 'up', target: r + 1, why: `You hit ${r}. Tell Claude so it can give you a harder version.` } : { w: null, tag: 'hold', target: r + 1, why: `Last time ${r}. Aim for ${r + 1}.` };
+  if (r >= top) return { w: last.w + inc, tag: 'up', target: 8, why: `Up from ${kg(last.w)} kg: you hit ${r} reps.` };
   if (r < 8) return { w: last.w - inc, tag: 'down', target: 8, why: `Down from ${kg(last.w)} kg: set 1 was ${r} reps.` };
   const l3 = log.slice(-3), stuck = l3.length === 3 && l3.every(e => e.w === last.w) && r <= (l3[0].r[0] ?? 0);
   return { w: last.w, tag: stuck ? 'stuck' : 'hold', target: r + 1, why: stuck ? `Stuck at ${r} reps for 3 sessions. Tell Claude so it can swap or reset this one.` : `Same weight. Last time ${r}: aim for ${r + 1} on set 1.` };
