@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Training log</title>
+<title>Arkhe Training</title>
 <meta name="claude:search" content="A personal gym training log for a push, pull, shoulders and legs week. It shows the day's exercises with target weight, reps and rest, logs each set with scroll wheels and a rest timer, and moves the weight up or down from the reps done. A calendar colours each day by how much work was done, and a food log estimates calories and macros from a meal photo. Like a lifting logbook or workout tracker.">
 <style>
 /* VOICE quiet, premium, read between sets with sweaty hands
@@ -223,7 +223,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 </style>
 </head>
 <body>
-<header class="top"><div><p class="eyebrow" id="heye"></p><h1 class="title" id="htitle">Training log</h1></div><div class="hright"><span class="num" id="hclock"></span><button class="round glass" id="daybtn" aria-label="Choose a day" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
+<header class="top"><div><p class="eyebrow" id="heye"></p><h1 class="title" id="htitle">Arkhe Training</h1></div><div class="hright"><span class="num" id="hclock"></span><button class="round glass" id="daybtn" aria-label="Choose a day" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 <div class="prog" id="hprog" hidden><i><b></b></i><span class="num"></span></div>
 <main>
   <section class="view" id="train" aria-live="polite"><p class="card note">Loading your training…</p></section>
@@ -362,7 +362,7 @@ function renderTrain() {
   const el = $('#train'), d = day(S.day), P = $('#hprog');
   P.hidden = true;
   $('#daybtn').hidden = S.state !== 'ok';
-  if (S.state !== 'ok') { el.innerHTML = stateMsg(); $('#htitle').textContent = 'Training log'; $('#heye').textContent = ''; return; }
+  if (S.state !== 'ok') { el.innerHTML = stateMsg(); $('#htitle').textContent = 'Arkhe Training'; $('#heye').textContent = ''; return; }
   const now = String(new Date().getDay());
   $('#htitle').textContent = FULL[S.day];
   $('#heye').textContent = S.day === now ? new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long' }) : 'Today is ' + FULL[now];

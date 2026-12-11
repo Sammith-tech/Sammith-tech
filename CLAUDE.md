@@ -1,8 +1,8 @@
-# Training log app
+# Arkhe Training app
 
 Personal gym + food tracker, published as a Claude artifact.
 
-- Artifact slug: `894c046d-625d-4c65-9b4e-f416b37ab582` (title "Training log")
+- Artifact slug: `894c046d-625d-4c65-9b4e-f416b37ab582` (title "Arkhe Training")
 - Source: `app/index.html` (the whole page), `app/plan.json` (the plan that was seeded into the db)
 - Self-check: `node app/check.cjs <screenshot-dir>` (mock db, asserts the progression rules, saves screenshots)
 - Republish: `publish_files` with `app/index.html` as `index.html`. Capabilities: db (owner-only read/write), sample with images, ui claims all.
