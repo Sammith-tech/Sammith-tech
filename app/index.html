@@ -15,7 +15,7 @@
    COLOUR chalk white / rubber-floor graphite; plate yellow for the one action; green ramp for effort; red for drops and misses
    TYPE Archivo condensed 800 for numbers and titles, Archivo regular for text
    LAYOUT one column; exercises scroll, the logger sits pinned in thumb reach above three tabs */
-:root{color-scheme:light dark;--bg:light-dark(#F2F3F1,#1B1E20);--ink:light-dark(#1B1E20,#ECEEEC);--mute:light-dark(#596164,#A3ABAE);--line:light-dark(#D3D8D6,#363C3F);--card:light-dark(#FFFFFF,#24292C);--yel:#F2C230;--on-yel:#1B1E20;--red:light-dark(#B32F27,#FF8074);--grn:light-dark(#1F7A45,#5FD093);--h0:light-dark(#E2E6E4,#2A3033);--h1:light-dark(#CDEBD7,#1F3D2B);--h2:light-dark(#8FD0A5,#2E6E47);--h3:light-dark(#3F9E63,#4AAE70);--h4:light-dark(#1D6A3C,#8DE4AB);--t34:light-dark(#FFFFFF,#14301F)}
+:root{color-scheme:light dark;--bg:light-dark(#F2F3F1,#1B1E20);--ink:light-dark(#1B1E20,#ECEEEC);--mute:light-dark(#596164,#A3ABAE);--line:light-dark(#D3D8D6,#363C3F);--card:light-dark(#FFFFFF,#24292C);--yel:#F2C230;--on-yel:#1B1E20;--red:light-dark(#B32F27,#FF8074);--grn:light-dark(#1F7A45,#5FD093);--edge:light-dark(#7A8386,#6E777B);--h0:light-dark(#E2E6E4,#2A3033);--h1:light-dark(#CDEBD7,#2B5A3D);--h2:light-dark(#8FD0A5,#4E9F6B);--h3:light-dark(#2E7F4F,#7FDDA2);--h4:light-dark(#1D6A3C,#B8F5CE);--t2:light-dark(#1B1E20,#0E2416);--t34:light-dark(#FFFFFF,#14301F)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -32,9 +32,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 main{flex:1;padding:0 max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
 .view[hidden]{display:none}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0 14px}
-.days button{min-height:44px;border-radius:8px;font-size:13px;background:var(--card);border:1px solid var(--line)}
+.days button{min-height:44px;border-radius:8px;font-size:13px;background:var(--card);border:1px solid var(--edge)}
 .days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.days .now{font-weight:800}
+.days .now{font-weight:800;text-decoration:underline 2px;text-underline-offset:4px}
 .note{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
 .warm{margin:0 0 12px;padding:12px;border-left:4px solid var(--yel);background:var(--card);border-radius:0 8px 8px 0}
 .ex{border-top:1px solid var(--line);padding:12px 0}
@@ -52,12 +52,12 @@ main{flex:1;padding:0 max(16px,env(safe-area-inset-right)) 24px max(16px,env(saf
 .links a{color:var(--ink);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 .sets{list-style:none;margin:8px 0 0;padding:0}
 .sets li{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px;border-bottom:1px dashed var(--line)}
-.sets .x{min-width:44px;min-height:40px;color:var(--mute);font-size:14px}
+.sets .x{min-width:44px;min-height:44px;color:var(--mute);font-size:14px}
 .sets .x.sure{color:var(--red);font-weight:700}
 .fin{margin:16px 0}
 .fin ul{padding-left:20px}
 .primary{background:var(--yel);color:var(--on-yel);font-weight:800;border-radius:10px;min-height:52px;padding:0 18px;font-size:18px;width:100%}
-.ghost{border:1px solid var(--line);border-radius:10px;min-height:48px;padding:0 16px;background:var(--card);font-weight:600}
+.ghost{border:1px solid var(--edge);border-radius:10px;min-height:48px;padding:0 16px;background:var(--card);font-weight:600}
 .dock{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
 #logger{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 #logger[hidden]{display:none}
@@ -66,7 +66,7 @@ main{flex:1;padding:0 max(16px,env(safe-area-inset-right)) 24px max(16px,env(saf
 #ltimer:empty{display:none}
 #ltimer.go{background:var(--yel);color:var(--on-yel)}
 .steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
-.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;border:1px solid var(--edge);border-radius:10px;background:var(--card)}
 .step[hidden]{display:none}
 .step button{min-height:52px;font-size:26px;font-weight:700}
 .step label{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mute)}
@@ -77,9 +77,9 @@ main{flex:1;padding:0 max(16px,env(safe-area-inset-right)) 24px max(16px,env(saf
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px}
 .cal .hd{font-size:13px;color:var(--mute);text-align:center}
 .cell{aspect-ratio:1;border-radius:6px;background:var(--h0);display:grid;place-items:center;position:relative;font-size:15px}
-.cell.l1{background:var(--h1)}.cell.l2{background:var(--h2)}.cell.l3{background:var(--h3);color:var(--t34)}.cell.l4{background:var(--h4);color:var(--t34)}
-.cell.rest{background:none;border:1px dashed var(--line)}
-.cell.later{background:none;border:1px solid var(--line);color:var(--mute)}
+.cell.l1{background:var(--h1)}.cell.l2{background:var(--h2);color:var(--t2)}.cell.l3{background:var(--h3);color:var(--t34)}.cell.l4{background:var(--h4);color:var(--t34)}
+.cell.rest{background:none;border:1px dashed var(--edge)}
+.cell.later{background:none;border:1px solid var(--edge);color:var(--mute)}
 .cell.miss i{position:absolute;inset:0;display:grid;place-items:center;color:var(--red);font-style:normal;font-size:30px;font-weight:300}
 .cell.miss span{opacity:.35}
 .cell.today{outline:2px solid var(--ink);outline-offset:1px}
@@ -108,7 +108,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--bg);colo
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog h2{margin:0 0 10px;font-size:26px;font-stretch:72%;font-weight:800}
 .fl{display:block;margin:0 0 10px;font-size:14px;color:var(--mute)}
-.fl input{display:block;width:100%;margin-top:4px;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px}
+.fl input{display:block;width:100%;margin-top:4px;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:8px;min-height:44px;padding:8px 10px}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
 #mimg{max-width:100%;max-height:200px;border-radius:8px;display:block;margin:0 0 10px}
@@ -194,7 +194,7 @@ const ORDER = ['1', '2', '3', '4', '5', '6', '0'];
 const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null };
 let db = null, sample = null, q = Promise.resolve(), actx = null, mealsOff = null, wake = null;
 const use = n => window.claude?.use ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
-const save = fn => (q = q.then(fn).catch(e => toast(e?.code === 'quota_exceeded' ? 'Storage is full. Nothing new can be saved.' : 'Could not save. Check your connection and try again.')));
+const save = fn => (q = q.then(fn).catch(e => toast(e?.code === 'quota_exceeded' ? 'Storage is full. Nothing new can be saved.' : 'Couldn’t save that. Check your connection, then log it again.')));
 let tt; const toast = m => { $('#toast').textContent = m; clearTimeout(tt); tt = setTimeout(() => $('#toast').textContent = '', 3500); };
 
 const day = k => S.plan?.days?.[k];
@@ -248,7 +248,7 @@ function renderTrain() {
   if (d.rest) { el.innerHTML = chips + `<p class="note">${esc(d.note)}</p>`; return; }
   const s = sess(), a = active(), total = d.ex.reduce((n, e) => n + e.sets, 0), done = d.ex.reduce((n, e) => n + Math.min(setsOf(e.id).length, e.sets), 0);
   let top = '';
-  if (preview()) top = `<p class="note">Preview. You already trained ${esc(s.name)} today.</p>`;
+  if (preview()) top = `<p class="note">You already trained ${esc(s.name)} today, so this is a preview only.</p>`;
   else if (S.day !== now && !s) top = `<p class="note">This isn’t today’s plan. Logging here counts as today’s workout.</p>`;
   let rampDone = false;
   const exHtml = e => {
@@ -262,7 +262,7 @@ function renderTrain() {
     return `<section class="ex ${list.length >= e.sets ? 'done' : ''}">
       <button class="exhead" data-open="${esc(e.id)}" aria-expanded="${on}"><span class="exname">${esc(ex.name)}</span><span class="num mid">${list.length}/${e.sets}</span></button>
       <div class="tgt"><span class="num big">${weight}</span><span class="num mid">× ${reps}</span></div>
-      <p class="why ${n.tag}">${icon} ${esc(n.why)}</p>
+      <p class="why ${n.tag}"><span aria-hidden="true">${icon}</span> ${esc(n.why)}</p>
       ${on ? `<div class="more"><ul>${(ex.cues || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
         <div class="links"><a href="${esc(ytUrl(ex))}" target="_blank" rel="noopener">Watch form on YouTube</a><span class="mute">Rest ${mmss(e.rest)} between sets</span></div>
         ${r ? `<p class="mute">Warm-up sets: ${r}</p>` : ''}</div>` : ''}
@@ -279,7 +279,7 @@ function renderLogger() {
   L.hidden = !show; if (!show) return;
   const a = active(), s = sess();
   $('#lform').hidden = !a; $('#finbtn').hidden = !!a || !s; $('#finbtn').textContent = s?.end ? 'Edit Watch numbers' : 'Finish workout';
-  if (!a) { $('#lwhat').textContent = s ? 'All sets done.' : ''; S.lkey = null; if (!s) L.hidden = true; return; }
+  if (!a) { $('#lwhat').textContent = s ? 'All sets done. Finish when you’re ready.' : ''; S.lkey = null; if (!s) L.hidden = true; return; }
   const ex = exOf(a.id), list = setsOf(a.id), n = next(a.id), key = a.id + ':' + list.length + ':' + n.w;
   $('#lwhat').textContent = `${ex.name}: set ${list.length + 1} of ${a.sets}`;
   $('#logbtn').textContent = `Log set ${list.length + 1}`;
@@ -304,7 +304,7 @@ function renderCal() {
     if (counts) planned++; if (lv) trained++;
     const miss = counts && !lv && k < t;
     const cls = lv ? 'l' + lv : miss ? 'miss' : pd?.rest ? 'rest' : k > t ? 'later' : '';
-    cells += `<button class="cell ${cls} ${k === t ? 'today' : ''}" data-date="${k}" aria-pressed="${S.pick === k}" aria-label="${dt.toDateString()}"><span class="num">${i}</span>${miss ? '<i aria-hidden="true">×</i>' : ''}</button>`;
+    cells += `<button class="cell ${cls} ${k === t ? 'today' : ''}" data-date="${k}" aria-pressed="${S.pick === k}" aria-label="${dt.toDateString()}: ${lv ? ['', 'under half', 'most sets', 'all sets', 'all sets and beat last time'][lv] : miss ? 'missed' : pd?.rest ? 'rest day' : 'nothing logged'}"><span class="num">${i}</span>${miss ? '<i aria-hidden="true">×</i>' : ''}</button>`;
   }
   let streak = 0;
   for (let d = new Date(), i = 0; i < 400; i++, d.setDate(d.getDate() - 1)) {
@@ -340,14 +340,14 @@ function renderFood() {
     <div class="macros">${bar('Protein', tot.p, g?.p)}${bar('Carbs', tot.c, g?.c)}${bar('Fat', tot.f, g?.f)}</div>
     ${g ? '' : '<p class="mute">Goals appear here once Claude sets them from your details.</p>'}
     <div class="actions">${S.img ? `<label class="primary filebtn">Add meal photo<input type="file" id="photo" class="vh" accept="${esc(S.img.mediaTypes.join(','))}"></label>` : ''}<button class="ghost" id="manual" ${S.img ? '' : 'style="grid-column:1/-1"'}>Add by hand</button></div>
-    ${S.meals.length ? `<ul class="meals">${S.meals.map(m => `<li><button class="open" data-meal="${esc(m.id)}"><b>${esc(m.name)}</b><br><small>${esc(m.t || '')} ${m.src === 'chat' ? 'from chat' : m.src === 'photo' ? 'from photo' : ''}</small></button><span class="num mid">${Math.round(m.kcal || 0)}</span><small>P ${Math.round(m.p || 0)} g, C ${Math.round(m.c || 0)} g, F ${Math.round(m.f || 0)} g</small><button class="x ghost" data-mdel="${esc(m.id)}" style="min-height:36px;font-size:14px">Delete</button></li>`).join('')}</ul>` : '<p class="mute">No meals logged for this day. Add a photo or send one to Claude in any chat.</p>'}`;
+    ${S.meals.length ? `<ul class="meals">${S.meals.map(m => `<li><button class="open" data-meal="${esc(m.id)}"><b>${esc(m.name)}</b><br><small>${esc(m.t || '')} ${m.src === 'chat' ? 'from chat' : m.src === 'photo' ? 'from photo' : ''}</small></button><span class="num mid">${Math.round(m.kcal || 0)}</span><small>P ${Math.round(m.p || 0)} g, C ${Math.round(m.c || 0)} g, F ${Math.round(m.f || 0)} g</small><button class="x ghost" data-mdel="${esc(m.id)}" style="min-height:44px;font-size:14px" aria-label="Delete ${esc(m.name)}">Delete</button></li>`).join('')}</ul>` : '<p class="mute">No meals logged for this day. Add a photo or send one to Claude in any chat.</p>'}`;
 }
 
 function render() {
   for (const v of ['train', 'calendar', 'food']) $('#' + v).hidden = v !== S.view;
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === S.view ? 'page' : 'false'));
   if (S.view === 'train') renderTrain();
-  else { $('#htitle').textContent = S.view === 'food' ? 'Food' : 'Consistency'; $('#hsub').textContent = ''; S.view === 'food' ? renderFood() : renderCal(); }
+  else { $('#htitle').textContent = S.view === 'food' ? 'Food' : 'Calendar'; $('#hsub').textContent = ''; S.view === 'food' ? renderFood() : renderCal(); }
   renderLogger(); tick();
 }
 
@@ -393,10 +393,10 @@ function startRest(sec) {
 
 function tick() {
   const el = $('#ltimer');
-  if (S.rest) { const left = Math.ceil((S.rest.end - Date.now()) / 1000); el.textContent = left > 0 ? 'Rest ' + mmss(left) : 'Go'; el.classList.toggle('go', left <= 0); if (left < -120) S.rest = null; }
+  if (S.rest) { const left = Math.ceil((S.rest.end - Date.now()) / 1000); el.textContent = left > 0 ? 'Rest ' + mmss(left) : 'Rest over, go'; el.classList.toggle('go', left <= 0); if (left < -120) S.rest = null; }
   else { el.textContent = ''; el.classList.remove('go'); }
   const s = sess();
-  $('#hclock').textContent = S.view === 'train' && s && !s.end && !preview() ? Math.floor((Date.now() - s.start) / 60000) + ' min' : '';
+  $('#hclock').textContent = S.view === 'train' && s && !s.end && !preview() ? Math.floor((Date.now() - s.start) / 60000) + ' min in' : '';
 }
 setInterval(tick, 500);
 
@@ -408,7 +408,7 @@ document.addEventListener('click', e => {
   else if (ds.open) { S.open = ds.open; render(); }
   else if (ds.st) { const i = $('#' + ds.st), ex = exOf(active()?.id), step = ds.st === 'lw' ? (ex.inc ?? 2.5) : 1; let v = (num(i.value) || 0) + step * ds.d; if (ds.st === 'lr' || ex.kind !== 'added') v = Math.max(0, v); i.value = kg(v).replace('–', ''); }
   else if (ds.del) {
-    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap to delete'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Delete'; }, 3000); return; }
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to delete'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Delete'; }, 3000); return; }
     const [id, i] = ds.del.split(':'), list = [...setsOf(id)]; list.splice(+i, 1); commit(id, list); S.lkey = null; render();
   }
   else if (b.id === 'logbtn') logSet();
@@ -420,7 +420,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'manual') openMeal({});
   else if (ds.meal) openMeal(S.meals.find(m => m.id === ds.meal) || {});
   else if (ds.mdel) {
-    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap to delete'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Delete'; }, 3000); return; }
+    if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Tap again to delete'; setTimeout(() => { b.classList.remove('sure'); b.textContent = 'Delete'; }, 3000); return; }
     S.meals = S.meals.filter(m => m.id !== ds.mdel); save(() => db.doc('meals/' + ds.mdel).delete()); render();
   }
   else if ('close' in ds) b.closest('dialog').close();
