@@ -51,7 +51,7 @@ function mock(seed) {
     await page.route('https://fonts.googleapis.com/**', r => r.abort()); // offline here; falls back
     await page.addInitScript(mock, seed);
     await page.goto('file://' + path.join(__dirname, 'index.html'));
-    await page.waitForSelector('.ex');
+    await page.waitForSelector('.ex'); await page.waitForTimeout(900);
     const text = await page.textContent('#train');
     assert.match(text, /62\.5 kg/, 'bench should go up to 62.5 after 13 reps');
     assert.match(text, /Up from 60 kg: you hit 13 reps/);
@@ -59,22 +59,26 @@ function mock(seed) {
     assert.match(text, /aim 11/, 'shoulder press should aim one rep more');
     assert.match(text, /Stuck at 10 reps for 3 sessions/);
     assert.match(text, /Warm-up sets: 32\.5 × 10, 45 × 5, 52\.5 × 2/);
-    assert.equal(await page.inputValue('#lw'), '62.5');
+    assert.equal(await page.getAttribute('#ww', 'aria-valuenow'), '62.5');
     if (scheme === 'light') {
-      await page.fill('#lr', '9');
+      assert.equal(await page.getAttribute('#wr', 'aria-valuenow'), '8');
+      await page.focus('#wr'); await page.keyboard.press('ArrowUp');
+      await page.waitForFunction(() => document.querySelector('#wr').getAttribute('aria-valuenow') === '9');
       await page.click('#logbtn');
       await page.waitForFunction(() => window.__store.get('lifts/bench')?.log.at(-1)?.d === '2026-12-14');
       const bench = await page.evaluate(() => window.__store.get('lifts/bench'));
       assert.deepEqual(bench.log.at(-1), { d: '2026-12-14', w: 62.5, r: [9] });
       assert.match(await page.textContent('#ltimer'), /Rest [23]:\d\d/);
-      assert.match(await page.textContent('#lwhat'), /set 2 of 3/);
+      assert.match(await page.textContent('#train'), /62\.5 × 9/, 'logged set shows in its column');
+      await page.waitForTimeout(600);
+      assert.match(await page.textContent('#lwhat'), /Set 2 of 3/);
     }
     await page.screenshot({ path: path.join(out, `train-${scheme}.png`) });
     await page.click('a[data-v=calendar]');
-    await page.click('[data-date="2026-12-09"]');
+    await page.waitForTimeout(900); await page.click('[data-date="2026-12-09"]');
     assert.match(await page.textContent('.detail'), /Missed Shoulders & posture/);
     await page.screenshot({ path: path.join(out, `calendar-${scheme}.png`) });
-    await page.click('a[data-v=food]');
+    await page.click('a[data-v=food]'); await page.waitForTimeout(1300);
     if (scheme === 'light') {
       const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
       await page.setInputFiles('#photo', { name: 'meal.png', mimeType: 'image/png', buffer: png });
