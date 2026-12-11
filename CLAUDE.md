@@ -27,4 +27,4 @@ Progression (in the page): set 1 reps ≥ 13 → +`inc` next time; set 1 < 8 →
 - **Set nutrition goals** after the user's details: `db_write` `goals/nutrition`.
 - **Review progress**: read `lifts` and `sessions`, swap stuck exercises.
 
-Still to come from the user: age, height, weight, training history, goal physique, physique photos (front, back, both sides, front and back double-biceps), gym photos (to match exercises to the equipment). Cardio plan to be added after that.
+Got: 20 y, 182 cm, ~73 kg, 1 year of on-off training, goal lean and muscular (not bulky). goals/nutrition set to 2400 kcal, P 140, C 300, F 70 (small deficit). Still to come: physique photos (front, back, both sides, front and back double-biceps), gym photos (to match exercises to the equipment). Cardio plan to be added after that.
