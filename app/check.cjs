@@ -1,0 +1,94 @@
+// Self-check: loads index.html with an in-memory stand-in for Claude's db and sample,
+// checks the progression rules and set logging, and saves screenshots.
+// Run: node app/check.cjs [screenshot-dir]
+const { chromium } = require('playwright');
+const assert = require('assert');
+const path = require('path');
+const fs = require('fs');
+
+const out = process.argv[2] || '.';
+const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'plan.json'), 'utf8'));
+const lifts = {
+  bench: { w: 60, log: [{ d: '2026-12-07', w: 60, r: [13, 11, 10] }] },
+  incline_db: { w: 20, log: [{ d: '2026-12-07', w: 20, r: [7, 6, 6] }] },
+  db_ohp: { w: 16, log: [{ d: '2026-12-07', w: 16, r: [10, 9] }] },
+  cable_lat: { w: 10, log: ['2026-11-30', '2026-12-03', '2026-12-07'].map(d => ({ d, w: 10, r: [10, 9] })) },
+};
+// Sample month for the calendar: Tue 1 Dec to Sat 12 Dec, Wednesday 9th missed.
+const sessions = {};
+[['01', '2', 14, 4], ['02', '3', 14, 3], ['03', '4', 14, 4], ['04', '5', 10, 2], ['05', '6', 14, 3], ['07', '1', 14, 4], ['08', '2', 14, 3], ['10', '4', 6, 1], ['11', '5', 14, 4], ['12', '6', 14, 3]]
+  .forEach(([d, day, done, lv]) => {
+    const ids = plan.days[day].ex.map(e => e.id), sets = {}; let left = done;
+    for (const e of plan.days[day].ex) { const n = Math.min(e.sets, left); if (n) sets[e.id] = Array.from({ length: n }, () => ({ w: 20, r: 10, t: 0 })); left -= n; }
+    sessions['2026-12-' + d] = { day, name: plan.days[day].name, start: 0, sets, beat: Object.fromEntries(ids.map((id, i) => [id, lv === 4 || i < 2])), planned: 14, nEx: 6, watch: { kcal: 380, hr: 131 }, min: 54 };
+  });
+
+function mock(seed) {
+  const store = new Map(Object.entries(seed)), subs = new Set();
+  const snap = p => ({ id: p.split('/').pop(), exists: store.has(p), data: () => store.get(p), metadata: { fromCache: false, hasPendingWrites: false } });
+  const docs = (c, f) => [...store.keys()].filter(k => k.startsWith(c + '/') && k.split('/').length === c.split('/').length + 1).map(snap).filter(d => !f || d.data()[f[0]] === f[1]);
+  const sub = fire => { subs.add(fire); setTimeout(fire, 5); return () => subs.delete(fire); };
+  const changed = () => setTimeout(() => subs.forEach(f => f()), 5);
+  const doc = p => ({ id: p.split('/').pop(), path: p, get: async () => snap(p), set: async d => { store.set(p, JSON.parse(JSON.stringify(d))); changed(); }, delete: async () => { store.delete(p); changed(); }, onSnapshot: cb => sub(() => cb(snap(p))) });
+  const col = (c, f) => ({ where: (a, op, b) => col(c, [a, b]), doc: (id = Math.random().toString(36).slice(2)) => doc(c + '/' + id), onSnapshot: cb => sub(() => { const d = docs(c, f); cb({ docs: d, size: d.length, empty: !d.length, metadata: { fromCache: false } }); }) });
+  const sample = Object.assign(async () => ({ text: '' }), {
+    json: async () => ({ name: 'Chicken rice bowl', items: [{ food: 'rice', grams: 220, kcal: 285 }, { food: 'grilled chicken', grams: 150, kcal: 250 }], kcal: 640, protein: 48, carbs: 72, fat: 16, confidence: 'medium', note: 'Cooking oil is the biggest guess.' }),
+    limits: async () => ({ images: { maxCount: 1, mediaTypes: ['image/jpeg', 'image/png'] } }),
+  });
+  window.__store = store;
+  window.claude = { use: async n => n === 'db' ? { doc, collection: c => col(c) } : n === 'sample' ? sample : null };
+}
+
+(async () => {
+  const seed = { 'plan/current': plan, 'goals/nutrition': { kcal: 2600, p: 150, c: 300, f: 75 } };
+  for (const [k, v] of Object.entries(lifts)) seed['lifts/' + k] = v;
+  for (const [k, v] of Object.entries(sessions)) seed['sessions/' + k] = v;
+  const browser = await chromium.launch();
+  for (const scheme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.clock.setFixedTime(new Date('2026-12-14T18:05:00')); // a Monday: Push A
+    await page.route('https://fonts.googleapis.com/**', r => r.abort()); // offline here; falls back
+    await page.addInitScript(mock, seed);
+    await page.goto('file://' + path.join(__dirname, 'index.html'));
+    await page.waitForSelector('.ex');
+    const text = await page.textContent('#train');
+    assert.match(text, /62\.5 kg/, 'bench should go up to 62.5 after 13 reps');
+    assert.match(text, /Up from 60 kg: you hit 13 reps/);
+    assert.match(text, /18 kg each/, 'incline DB should drop to 18 after 7 reps');
+    assert.match(text, /aim 11/, 'shoulder press should aim one rep more');
+    assert.match(text, /Stuck at 10 reps for 3 sessions/);
+    assert.match(text, /Warm-up sets: 32\.5 × 10, 45 × 5, 52\.5 × 2/);
+    assert.equal(await page.inputValue('#lw'), '62.5');
+    if (scheme === 'light') {
+      await page.fill('#lr', '9');
+      await page.click('#logbtn');
+      await page.waitForFunction(() => window.__store.get('lifts/bench')?.log.at(-1)?.d === '2026-12-14');
+      const bench = await page.evaluate(() => window.__store.get('lifts/bench'));
+      assert.deepEqual(bench.log.at(-1), { d: '2026-12-14', w: 62.5, r: [9] });
+      assert.match(await page.textContent('#ltimer'), /Rest [23]:\d\d/);
+      assert.match(await page.textContent('#lwhat'), /set 2 of 3/);
+    }
+    await page.screenshot({ path: path.join(out, `train-${scheme}.png`) });
+    await page.click('a[data-v=calendar]');
+    await page.click('[data-date="2026-12-09"]');
+    assert.match(await page.textContent('.detail'), /Missed Shoulders & posture/);
+    await page.screenshot({ path: path.join(out, `calendar-${scheme}.png`) });
+    await page.click('a[data-v=food]');
+    if (scheme === 'light') {
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+      await page.setInputFiles('#photo', { name: 'meal.png', mimeType: 'image/png', buffer: png });
+      await page.click('#mgo');
+      await page.waitForFunction(() => document.querySelector('#mkcal').value === '640');
+      await page.screenshot({ path: path.join(out, 'meal-dialog.png') });
+      await page.click('#mealform .primary');
+      await page.waitForSelector('.meals li');
+      assert.match(await page.textContent('#food'), /Chicken rice bowl/);
+    }
+    await page.screenshot({ path: path.join(out, `food-${scheme}.png`) });
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  await browser.close();
+  console.log('All checks passed. Screenshots in', out);
+})().catch(e => { console.error(e); process.exit(1); });

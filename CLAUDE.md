@@ -1,0 +1,30 @@
+# Training log app
+
+Personal gym + food tracker, published as a Claude artifact.
+
+- Artifact slug: `894c046d-625d-4c65-9b4e-f416b37ab582` (title "Training log")
+- Source: `app/index.html` (the whole page), `app/plan.json` (the plan that was seeded into the db)
+- Self-check: `node app/check.cjs <screenshot-dir>` (mock db, asserts the progression rules, saves screenshots)
+- Republish: `publish_files` with `app/index.html` as `index.html`. Capabilities: db (owner-only read/write), sample with images, ui claims all.
+- Write code the ponytail way (`.claude/skills/ponytail/SKILL.md`): smallest change that fully works.
+
+## Database (artifact db, edit with db_get / db_write)
+
+| Path | What |
+|---|---|
+| `plan/current` | `days` keyed by JS weekday ("0" = Sunday): `{name, focus, warmup, ex:[{id, sets, rest (s), ramp?}], finisher?}` or `{rest:true, note}`. `ex` catalogue: `{name, inc (kg step), kind? ("bw" reps only, "added" = added kg, negative for assist), per? ("each"), cues[], yt? (pinned video URL)}` |
+| `lifts/{exId}` | `{w, log:[{d:"YYYY-MM-DD", w (set-1 weight), r:[reps per set]}]}`, last 30 sessions |
+| `sessions/{YYYY-MM-DD}` | `{day, name, start, end?, min?, sets:{exId:[{w,r,t}]}, beat:{exId:bool}, planned, nEx, watch?:{kcal, hr}}` |
+| `meals/{id}` | `{d:"YYYY-MM-DD", t:"HH:MM", name, kcal, p, c, f, src:"photo"|"chat"|"manual", items?:[{food, grams, kcal}]}` |
+| `goals/nutrition` | `{kcal, p, c, f}` (grams). Not set until the user sends their details. |
+
+Progression (in the page): set 1 reps ≥ 13 → +`inc` next time; set 1 < 8 → −`inc`; else same weight, aim set-1 reps + 1. Three sessions with no gain → "stuck" note.
+
+## Jobs the user will ask for
+
+- **Meal photo sent in chat**: estimate it, then `db_write` a `set` at `meals/<new id>` with `src:"chat"`, today's local date and time.
+- **Change the plan**: `db_get plan/current`, edit, `db_write` `set` with its `ifVersion`. Keep exercise ids stable so history follows; new exercise = new id. Update `app/plan.json` to match and commit.
+- **Set nutrition goals** after the user's details: `db_write` `goals/nutrition`.
+- **Review progress**: read `lifts` and `sessions`, swap stuck exercises.
+
+Still to come from the user: age, height, weight, training history, goal physique, physique photos (front, back, both sides, front and back double-biceps), gym photos (to match exercises to the equipment). Cardio plan to be added after that.
