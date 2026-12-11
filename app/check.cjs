@@ -75,6 +75,12 @@ function mock(seed) {
       assert.match(await page.textContent('#lwhat'), /Set 2 of 3/);
     }
     await page.screenshot({ path: path.join(out, `train-${scheme}.png`) });
+    await page.click('#daybtn'); await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(out, `days-${scheme}.png`) });
+    await page.click('#daylist [data-day="5"]'); await page.waitForTimeout(800);
+    assert.equal(await page.textContent('#htitle'), 'Friday');
+    assert.match(await page.textContent('#train'), /Pull-up/);
+    await page.click('#daybtn'); await page.click('#daylist [data-day="1"]'); await page.waitForTimeout(800);
     await page.click('a[data-v=calendar]');
     await page.waitForTimeout(900); await page.click('[data-date="2026-12-09"]');
     assert.match(await page.textContent('.detail'), /Missed Shoulders & posture/);
