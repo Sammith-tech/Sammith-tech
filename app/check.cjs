@@ -11,7 +11,7 @@ const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'plan.json'), 'utf8
 const lifts = {
   bench: { w: 60, log: [{ d: '2026-12-07', w: 60, r: [13, 11, 10] }] },
   incline_db: { w: 20, log: [{ d: '2026-12-07', w: 20, r: [7, 6, 6] }] },
-  db_ohp: { w: 16, log: [{ d: '2026-12-07', w: 16, r: [10, 9] }] },
+  machine_ohp: { w: 40, log: [{ d: '2026-12-07', w: 40, r: [10, 9] }] },
   cable_lat: { w: 10, log: ['2026-11-30', '2026-12-03', '2026-12-07'].map(d => ({ d, w: 10, r: [10, 9] })) },
 };
 // Sample month for the calendar: Tue 1 Dec to Sat 12 Dec, Wednesday 9th missed.
@@ -40,7 +40,8 @@ function mock(seed) {
 }
 
 (async () => {
-  const seed = { 'plan/current': plan, 'goals/nutrition': { kcal: 2600, p: 150, c: 300, f: 75 } };
+  const seed = { 'plan/current': plan, 'goals/nutrition': { kcal: 2600, p: 150, c: 300, f: 75 },
+    'routine/skin': { note: 'Tretinoin Mon, Wed, Fri.', am: [{ id: 'am_spf', name: 'Sunscreen', how: 'Last step.' }], pm: [{ id: 'pm_tret', name: 'Tretinoin', how: 'Pea-sized.', days: [1, 3, 5] }, { id: 'pm_sun', name: 'Sunday only', days: [0] }] } };
   for (const [k, v] of Object.entries(lifts)) seed['lifts/' + k] = v;
   for (const [k, v] of Object.entries(sessions)) seed['sessions/' + k] = v;
   const browser = await chromium.launch();
@@ -55,7 +56,7 @@ function mock(seed) {
     const text = await page.textContent('#train');
     assert.match(text, /62\.5 kg/, 'bench should go up to 62.5 after 13 reps');
     assert.match(text, /Up from 60 kg: you hit 13 reps/);
-    assert.match(text, /18 kg each/, 'incline DB should drop to 18 after 7 reps');
+    assert.match(text, /17\.5 kg each/, 'incline DB should drop to 17.5 after 7 reps');
     assert.match(text, /aim 11/, 'shoulder press should aim one rep more');
     assert.match(text, /Stuck at 10 reps for 3 sessions/);
     assert.match(text, /Warm-up sets: 32\.5 × 10, 45 × 5, 52\.5 × 2/);
@@ -90,6 +91,15 @@ function mock(seed) {
       assert.match(await page.textContent('#food'), /Chicken rice bowl/);
     }
     await page.screenshot({ path: path.join(out, `food-${scheme}.png`) });
+    await page.click('a[data-v=care]'); await page.waitForTimeout(900);
+    const care = await page.textContent('#care');
+    assert.match(care, /Tretinoin/, 'Monday shows tretinoin'); assert.doesNotMatch(care, /Sunday only/);
+    if (scheme === 'light') {
+      await page.click('[data-task=am_spf]');
+      await page.waitForFunction(() => window.__store.get('skin/2026-12-14')?.done?.includes('am_spf'));
+      assert.equal(await page.getAttribute('[data-task=am_spf]', 'aria-pressed'), 'true');
+    }
+    await page.screenshot({ path: path.join(out, `care-${scheme}.png`) });
     assert.deepEqual(errors, []);
     await page.close();
   }

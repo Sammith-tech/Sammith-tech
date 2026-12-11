@@ -1,118 +1,600 @@
 {
-  "version": 1,
+  "version": 2,
   "updated": "2026-12-11",
   "rule": "Reps 8-12. Set 1 hits 13+: add weight. Set 1 under 8: drop weight. Otherwise same weight, beat set 1 by one rep.",
   "days": {
     "1": {
-      "name": "Push A", "focus": "Chest, shoulders, triceps",
-      "warmup": "5 min bike or rower, then 15 band pull-aparts and 10 arm circles each way.",
+      "name": "Push A",
+      "focus": "Chest, shoulders, triceps",
+      "warmup": "Ride to the gym (your 5 min warm-up), then 15 band pull-aparts and 10 arm circles each way.",
       "ex": [
-        {"id": "bench", "sets": 3, "rest": 180, "ramp": 3},
-        {"id": "incline_db", "sets": 3, "rest": 150, "ramp": 1},
-        {"id": "db_ohp", "sets": 2, "rest": 120},
-        {"id": "cable_lat", "sets": 2, "rest": 90},
-        {"id": "oh_tri", "sets": 2, "rest": 90},
-        {"id": "pushdown", "sets": 2, "rest": 90}
+        {
+          "id": "bench",
+          "sets": 3,
+          "rest": 180,
+          "ramp": 3
+        },
+        {
+          "id": "incline_db",
+          "sets": 3,
+          "rest": 150,
+          "ramp": 1
+        },
+        {
+          "id": "machine_ohp",
+          "sets": 2,
+          "rest": 120
+        },
+        {
+          "id": "cable_lat",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "oh_tri",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "pushdown",
+          "sets": 2,
+          "rest": 90
+        }
       ]
     },
     "2": {
-      "name": "Pull A", "focus": "Back width, upper back, biceps",
-      "warmup": "5 min bike or rower, then 15 band pull-aparts and 10 slow dead hangs of 5 s.",
+      "name": "Pull A",
+      "focus": "Back width, upper back, biceps",
+      "warmup": "Ride to the gym (your 5 min warm-up), then 15 band pull-aparts and 10 slow dead hangs of 5 s.",
       "ex": [
-        {"id": "pulldown", "sets": 3, "rest": 150, "ramp": 3},
-        {"id": "cs_row", "sets": 3, "rest": 150, "ramp": 1},
-        {"id": "wide_row", "sets": 2, "rest": 120},
-        {"id": "rev_fly", "sets": 2, "rest": 90},
-        {"id": "incline_curl", "sets": 2, "rest": 90},
-        {"id": "hammer", "sets": 2, "rest": 90}
+        {
+          "id": "pulldown",
+          "sets": 3,
+          "rest": 150,
+          "ramp": 3
+        },
+        {
+          "id": "cs_row",
+          "sets": 3,
+          "rest": 150,
+          "ramp": 1
+        },
+        {
+          "id": "wide_row",
+          "sets": 2,
+          "rest": 120
+        },
+        {
+          "id": "rev_fly",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "incline_curl",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "hammer",
+          "sets": 2,
+          "rest": 90
+        }
       ]
     },
     "3": {
-      "name": "Shoulders & posture", "focus": "Side and rear delts, rotator cuff, glutes, abs. No pressing.",
-      "warmup": "5 min bike, then 15 band pull-aparts, 10 band external rotations each arm and 10 glute bridges.",
+      "name": "Shoulders & posture",
+      "focus": "Side and rear delts, rotator cuff, glutes, abs. No pressing.",
+      "warmup": "Ride to the gym (your 5 min warm-up), then 15 band pull-aparts, 10 band external rotations each arm and 10 glute bridges.",
       "ex": [
-        {"id": "db_lat", "sets": 3, "rest": 90},
-        {"id": "y_raise", "sets": 2, "rest": 90},
-        {"id": "face_pull", "sets": 2, "rest": 90},
-        {"id": "ext_rot", "sets": 2, "rest": 60},
-        {"id": "hip_thrust", "sets": 3, "rest": 150, "ramp": 3},
-        {"id": "leg_raise", "sets": 2, "rest": 90}
+        {
+          "id": "db_lat",
+          "sets": 3,
+          "rest": 90
+        },
+        {
+          "id": "y_raise",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "face_pull",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "ext_rot",
+          "sets": 2,
+          "rest": 60
+        },
+        {
+          "id": "hip_thrust",
+          "sets": 3,
+          "rest": 150,
+          "ramp": 3
+        },
+        {
+          "id": "leg_raise",
+          "sets": 2,
+          "rest": 90
+        }
       ],
-      "finisher": ["Doorway pec stretch, 2 × 30 s", "Couch stretch, 2 × 30 s each side", "Chin tucks, 10 slow reps"]
+      "finisher": [
+        "Doorway pec stretch, 2 × 30 s",
+        "Couch stretch, 2 × 30 s each side",
+        "Chin tucks, 10 slow reps",
+        "Ride home the long way: 30 min easy, you can talk in full sentences"
+      ]
     },
     "4": {
-      "name": "Push B", "focus": "Upper chest, side delts, triceps, abs",
-      "warmup": "5 min bike or rower, then 15 band pull-aparts and 10 arm circles each way.",
+      "name": "Push B",
+      "focus": "Upper chest, side delts, triceps, abs",
+      "warmup": "Ride to the gym (your 5 min warm-up), then 15 band pull-aparts and 10 arm circles each way.",
       "ex": [
-        {"id": "incline_smith", "sets": 3, "rest": 180, "ramp": 3},
-        {"id": "chest_press", "sets": 3, "rest": 150, "ramp": 1},
-        {"id": "cable_fly", "sets": 2, "rest": 90},
-        {"id": "cable_lat", "sets": 2, "rest": 90},
-        {"id": "skull", "sets": 2, "rest": 90},
-        {"id": "cable_crunch", "sets": 2, "rest": 60}
+        {
+          "id": "incline_smith",
+          "sets": 3,
+          "rest": 180,
+          "ramp": 3
+        },
+        {
+          "id": "chest_press",
+          "sets": 3,
+          "rest": 150,
+          "ramp": 1
+        },
+        {
+          "id": "pec_deck",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "cable_lat",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "skull",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "cable_crunch",
+          "sets": 2,
+          "rest": 60
+        }
       ]
     },
     "5": {
-      "name": "Pull B", "focus": "Lats, mid back, rear delts, biceps",
-      "warmup": "5 min bike or rower, then 15 band pull-aparts and 10 scapular pull-ups.",
+      "name": "Pull B",
+      "focus": "Lats, mid back, rear delts, biceps",
+      "warmup": "Ride to the gym (your 5 min warm-up), then 15 band pull-aparts and 10 scapular pull-ups.",
       "ex": [
-        {"id": "pullup", "sets": 3, "rest": 180},
-        {"id": "db_row", "sets": 3, "rest": 120},
-        {"id": "straight_arm", "sets": 2, "rest": 90},
-        {"id": "cable_rear", "sets": 2, "rest": 90},
-        {"id": "bayesian", "sets": 2, "rest": 90},
-        {"id": "preacher", "sets": 2, "rest": 90}
+        {
+          "id": "pullup",
+          "sets": 3,
+          "rest": 180
+        },
+        {
+          "id": "db_row",
+          "sets": 3,
+          "rest": 120
+        },
+        {
+          "id": "straight_arm",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "cable_rear",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "bayesian",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "preacher",
+          "sets": 2,
+          "rest": 90
+        }
       ]
     },
     "6": {
-      "name": "Legs", "focus": "Quads, hamstrings, glutes, calves",
-      "warmup": "5 min bike or incline walk, then 10 leg swings each way per leg and 10 bodyweight squats.",
+      "name": "Legs",
+      "focus": "Quads, hamstrings, glutes, calves",
+      "warmup": "Ride to the gym (your 5 min warm-up), then 10 leg swings each way per leg and 10 bodyweight squats.",
       "ex": [
-        {"id": "hack_squat", "sets": 3, "rest": 180, "ramp": 3},
-        {"id": "rdl", "sets": 3, "rest": 180, "ramp": 1},
-        {"id": "bss", "sets": 2, "rest": 120},
-        {"id": "leg_curl", "sets": 2, "rest": 90},
-        {"id": "leg_ext", "sets": 2, "rest": 90},
-        {"id": "calf", "sets": 2, "rest": 90}
+        {
+          "id": "leg_press",
+          "sets": 3,
+          "rest": 180,
+          "ramp": 3
+        },
+        {
+          "id": "rdl",
+          "sets": 3,
+          "rest": 180,
+          "ramp": 1
+        },
+        {
+          "id": "bss",
+          "sets": 2,
+          "rest": 120
+        },
+        {
+          "id": "leg_curl",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "leg_ext",
+          "sets": 2,
+          "rest": 90
+        },
+        {
+          "id": "calf",
+          "sets": 2,
+          "rest": 90
+        }
       ]
     },
-    "0": {"name": "Rest", "rest": true, "note": "Walk 8,000+ steps and stretch for 10 minutes. Your cardio plan comes once Claude has your details."}
+    "0": {
+      "name": "Rest",
+      "rest": true,
+      "note": "No lifting. Easy bike ride or walk, 30–45 min, at a pace where you can talk in full sentences (about 120–140 bpm on your Watch). Then 10 minutes of stretching. Every day: 8,000+ steps."
+    }
   },
   "ex": {
-    "bench": {"name": "Barbell bench press", "inc": 2.5, "cues": ["Shoulder blades pinched and down, feet planted", "Touch mid-chest under control, press up and slightly back", "Elbows about 45–70° from your sides, not flared"]},
-    "incline_db": {"name": "Incline dumbbell press", "inc": 2, "per": "each", "cues": ["Bench at 30°", "Lower until you feel a deep chest stretch", "Press up and slightly in; don't clank the bells"]},
-    "db_ohp": {"name": "Seated dumbbell shoulder press", "inc": 2, "per": "each", "cues": ["Bench upright, back on the pad", "Lower to ear level", "Ribs down, press straight up"]},
-    "cable_lat": {"name": "Cable lateral raise", "inc": 2.5, "cues": ["Low cable, handle behind your body", "Lead with the elbow up to shoulder height", "2 s down, no shrugging"]},
-    "oh_tri": {"name": "Overhead cable triceps extension", "inc": 2.5, "cues": ["Face away from the cable, rope behind your head", "Elbows point forward and stay close", "Full stretch at the bottom, full lockout"]},
-    "pushdown": {"name": "Rope triceps pushdown", "inc": 2.5, "cues": ["Elbows pinned to your sides", "Lock out and squeeze for 1 s", "Control the way up"]},
-    "pulldown": {"name": "Lat pulldown", "inc": 2.5, "cues": ["Thighs locked under the pad, slight lean back", "Drive elbows down to your sides", "Arms fully straight at the top"]},
-    "cs_row": {"name": "Chest-supported row", "inc": 2.5, "cues": ["Chest stays on the pad", "Pull elbows back past your body", "Full stretch forward every rep"]},
-    "wide_row": {"name": "Wide-grip seated cable row", "inc": 2.5, "cues": ["Wide grip, elbows flared out", "Pull to lower chest, squeeze shoulder blades 1 s", "Torso stays still"]},
-    "rev_fly": {"name": "Reverse pec deck", "inc": 2.5, "cues": ["Chest on the pad, handles at shoulder height", "Sweep out and back with soft elbows", "Stop when arms line up with your body"]},
-    "incline_curl": {"name": "Incline dumbbell curl", "inc": 2, "per": "each", "cues": ["Bench at 45–60°, arms hanging straight", "Curl without moving the elbows forward", "Lower to a full stretch"]},
-    "hammer": {"name": "Hammer curl", "inc": 2, "per": "each", "cues": ["Palms face each other", "Elbows stay at your sides", "No swing, 2 s down"]},
-    "db_lat": {"name": "Dumbbell lateral raise", "inc": 2, "per": "each", "cues": ["Slight forward lean, soft elbows", "Raise out to shoulder height, elbows lead", "2 s down, no shrugging"]},
-    "y_raise": {"name": "Cable Y-raise", "inc": 2.5, "cues": ["Low cables crossed, or one arm at a time", "Raise up and out in a Y, thumbs up", "Shoulders stay down, away from your ears"]},
-    "face_pull": {"name": "Face pull", "inc": 2.5, "cues": ["Rope at face height", "Pull to your face, hands split past your ears", "Finish with knuckles to the ceiling"]},
-    "ext_rot": {"name": "Cable external rotation", "inc": 1.25, "cues": ["Cable at elbow height, elbow pinned to your side", "Rotate the forearm out slowly", "Light weight, no torso twist"]},
-    "hip_thrust": {"name": "Barbell hip thrust", "inc": 5, "cues": ["Upper back on the bench edge, bar padded on hips", "Drive through heels until hips are level", "Chin tucked, squeeze glutes 1 s at the top"]},
-    "leg_raise": {"name": "Hanging leg raise", "kind": "bw", "cues": ["Dead hang, no swinging", "Curl your pelvis up, knees or legs above hips", "Lower slowly; bent knees are fine to start"]},
-    "incline_smith": {"name": "Incline Smith machine press", "inc": 2.5, "cues": ["Bench at 30°, bar touches upper chest", "Shoulder blades back and down", "Control down, press up"]},
-    "chest_press": {"name": "Machine chest press", "inc": 2.5, "cues": ["Seat so handles line up with mid-chest", "Shoulder blades back on the pad", "Deep stretch at the back of each rep"]},
-    "cable_fly": {"name": "Seated cable fly", "inc": 2.5, "cues": ["Cables at shoulder height, soft elbows", "Open wide for a deep stretch", "Bring hands together in a hugging arc"]},
-    "skull": {"name": "EZ-bar skull crusher", "inc": 2.5, "cues": ["Lower the bar behind your head, not to your nose", "Elbows point up and stay narrow", "Full stretch, then extend"]},
-    "cable_crunch": {"name": "Cable crunch", "inc": 2.5, "cues": ["Kneel, rope beside your head", "Curl ribs toward hips; hips don't move", "Breathe out hard at the bottom"]},
-    "pullup": {"name": "Pull-up", "kind": "added", "inc": 2.5, "cues": ["Weight is added kg. On the assisted machine log the assist as minus, e.g. −20", "Start from a dead hang, chest up", "Chin over the bar, lower all the way"]},
-    "db_row": {"name": "One-arm dumbbell row", "inc": 2, "cues": ["Hand and knee on the bench, back flat", "Pull the dumbbell toward your hip", "Full stretch at the bottom"]},
-    "straight_arm": {"name": "Straight-arm cable pulldown", "inc": 2.5, "cues": ["High cable, arms nearly straight", "Hinge slightly, sweep down to your thighs", "Feel your lats, not your triceps"]},
-    "cable_rear": {"name": "Cable rear-delt fly", "inc": 1.25, "cues": ["Cables crossed at shoulder height", "Pull out and back in a wide arc", "Arms finish in line with your body"]},
-    "bayesian": {"name": "Bayesian cable curl", "inc": 1.25, "cues": ["Face away from a low cable, arm behind you", "Curl without the elbow drifting forward", "Full stretch at the bottom"]},
-    "preacher": {"name": "Preacher curl", "inc": 2.5, "cues": ["Armpits snug on the pad", "Lower until arms are nearly straight, no bounce", "Squeeze at the top"]},
-    "hack_squat": {"name": "Hack squat", "inc": 5, "cues": ["No hack squat machine? Do back squats", "Feet shoulder width, lower back stays on the pad", "Go as deep as you can control, drive through the whole foot"]},
-    "rdl": {"name": "Romanian deadlift", "inc": 2.5, "cues": ["Soft knees, push hips back", "Bar slides down your thighs until hamstrings are fully stretched", "Back flat; stand by driving hips forward"]},
-    "bss": {"name": "Bulgarian split squat", "inc": 2, "per": "each", "cues": ["Rear foot on the bench, front foot well forward", "Drop straight down until the back knee nearly touches", "Log one leg's reps; do both legs"]},
-    "leg_curl": {"name": "Seated leg curl", "inc": 2.5, "cues": ["Pad just above your heels, thigh pad tight", "Lean forward for more stretch", "Pause 1 s fully curled"]},
-    "leg_ext": {"name": "Leg extension", "inc": 2.5, "cues": ["Knee lined up with the machine's pivot", "Lock out and squeeze 1 s", "Lower slowly"]},
-    "calf": {"name": "Standing calf raise", "inc": 5, "cues": ["Pause 2 s in the full stretch at the bottom", "Rise as high as you can", "No bouncing"]}
+    "bench": {
+      "name": "Barbell bench press",
+      "inc": 2.5,
+      "cues": [
+        "Shoulder blades pinched and down, feet planted",
+        "Touch mid-chest under control, press up and slightly back",
+        "Elbows about 45–70° from your sides, not flared"
+      ]
+    },
+    "incline_db": {
+      "name": "Incline dumbbell press",
+      "inc": 2.5,
+      "per": "each",
+      "cues": [
+        "Bench at 30°",
+        "Lower until you feel a deep chest stretch",
+        "Press up and slightly in; don't clank the bells"
+      ]
+    },
+    "db_ohp": {
+      "name": "Seated dumbbell shoulder press",
+      "inc": 2.5,
+      "per": "each",
+      "cues": [
+        "Bench upright, back on the pad",
+        "Lower to ear level",
+        "Ribs down, press straight up"
+      ]
+    },
+    "cable_lat": {
+      "name": "Cable lateral raise",
+      "inc": 2.5,
+      "cues": [
+        "Low cable, handle behind your body",
+        "Lead with the elbow up to shoulder height",
+        "2 s down, no shrugging"
+      ]
+    },
+    "oh_tri": {
+      "name": "Overhead cable triceps extension",
+      "inc": 2.5,
+      "cues": [
+        "Face away from the cable, rope behind your head",
+        "Elbows point forward and stay close",
+        "Full stretch at the bottom, full lockout"
+      ]
+    },
+    "pushdown": {
+      "name": "Rope triceps pushdown",
+      "inc": 2.5,
+      "cues": [
+        "Elbows pinned to your sides",
+        "Lock out and squeeze for 1 s",
+        "Control the way up"
+      ]
+    },
+    "pulldown": {
+      "name": "Lat pulldown",
+      "inc": 2.5,
+      "cues": [
+        "Thighs locked under the pad, slight lean back",
+        "Drive elbows down to your sides",
+        "Arms fully straight at the top"
+      ]
+    },
+    "cs_row": {
+      "name": "Chest-supported row",
+      "inc": 2.5,
+      "cues": [
+        "Chest stays on the pad",
+        "Pull elbows back past your body",
+        "Full stretch forward every rep"
+      ]
+    },
+    "wide_row": {
+      "name": "Wide-grip seated cable row",
+      "inc": 2.5,
+      "cues": [
+        "Wide grip, elbows flared out",
+        "Pull to lower chest, squeeze shoulder blades 1 s",
+        "Torso stays still"
+      ]
+    },
+    "rev_fly": {
+      "name": "Reverse pec deck",
+      "inc": 2.5,
+      "cues": [
+        "Chest on the pad, handles at shoulder height",
+        "Sweep out and back with soft elbows",
+        "Stop when arms line up with your body"
+      ]
+    },
+    "incline_curl": {
+      "name": "Incline dumbbell curl",
+      "inc": 2.5,
+      "per": "each",
+      "cues": [
+        "Bench at 45–60°, arms hanging straight",
+        "Curl without moving the elbows forward",
+        "Lower to a full stretch"
+      ]
+    },
+    "hammer": {
+      "name": "Hammer curl",
+      "inc": 2.5,
+      "per": "each",
+      "cues": [
+        "Palms face each other",
+        "Elbows stay at your sides",
+        "No swing, 2 s down"
+      ]
+    },
+    "db_lat": {
+      "name": "Dumbbell lateral raise",
+      "inc": 2.5,
+      "per": "each",
+      "cues": [
+        "Slight forward lean, soft elbows",
+        "Raise out to shoulder height, elbows lead",
+        "2 s down, no shrugging"
+      ]
+    },
+    "y_raise": {
+      "name": "Cable Y-raise",
+      "inc": 2.5,
+      "cues": [
+        "Low cables crossed, or one arm at a time",
+        "Raise up and out in a Y, thumbs up",
+        "Shoulders stay down, away from your ears"
+      ]
+    },
+    "face_pull": {
+      "name": "Face pull",
+      "inc": 2.5,
+      "cues": [
+        "Rope at face height",
+        "Pull to your face, hands split past your ears",
+        "Finish with knuckles to the ceiling"
+      ]
+    },
+    "ext_rot": {
+      "name": "Cable external rotation",
+      "inc": 1.25,
+      "cues": [
+        "Cable at elbow height, elbow pinned to your side",
+        "Rotate the forearm out slowly",
+        "Light weight, no torso twist"
+      ]
+    },
+    "hip_thrust": {
+      "name": "Barbell hip thrust",
+      "inc": 5,
+      "cues": [
+        "Upper back on the bench edge, bar padded on hips",
+        "Drive through heels until hips are level",
+        "Chin tucked, squeeze glutes 1 s at the top"
+      ]
+    },
+    "leg_raise": {
+      "name": "Hanging leg raise",
+      "kind": "bw",
+      "cues": [
+        "Dead hang, no swinging",
+        "Curl your pelvis up, knees or legs above hips",
+        "Lower slowly; bent knees are fine to start"
+      ]
+    },
+    "incline_smith": {
+      "name": "Incline Smith machine press",
+      "inc": 2.5,
+      "cues": [
+        "Bench at 30°, bar touches upper chest",
+        "Shoulder blades back and down",
+        "Control down, press up"
+      ]
+    },
+    "chest_press": {
+      "name": "Machine chest press",
+      "inc": 2.5,
+      "cues": [
+        "Seat so handles line up with mid-chest",
+        "Shoulder blades back on the pad",
+        "Deep stretch at the back of each rep"
+      ]
+    },
+    "cable_fly": {
+      "name": "Seated cable fly",
+      "inc": 2.5,
+      "cues": [
+        "Cables at shoulder height, soft elbows",
+        "Open wide for a deep stretch",
+        "Bring hands together in a hugging arc"
+      ]
+    },
+    "skull": {
+      "name": "EZ-bar skull crusher",
+      "inc": 2.5,
+      "cues": [
+        "Lower the bar behind your head, not to your nose",
+        "Elbows point up and stay narrow",
+        "Full stretch, then extend"
+      ]
+    },
+    "cable_crunch": {
+      "name": "Cable crunch",
+      "inc": 2.5,
+      "cues": [
+        "Kneel, rope beside your head",
+        "Curl ribs toward hips; hips don't move",
+        "Breathe out hard at the bottom"
+      ]
+    },
+    "pullup": {
+      "name": "Pull-up",
+      "kind": "added",
+      "inc": 2.5,
+      "cues": [
+        "Weight is added kg. On the assisted machine log the assist as minus, e.g. −20",
+        "Start from a dead hang, chest up",
+        "Chin over the bar, lower all the way"
+      ]
+    },
+    "db_row": {
+      "name": "One-arm dumbbell row",
+      "inc": 2.5,
+      "cues": [
+        "Hand and knee on the bench, back flat",
+        "Pull the dumbbell toward your hip",
+        "Full stretch at the bottom"
+      ]
+    },
+    "straight_arm": {
+      "name": "Straight-arm cable pulldown",
+      "inc": 2.5,
+      "cues": [
+        "High cable, arms nearly straight",
+        "Hinge slightly, sweep down to your thighs",
+        "Feel your lats, not your triceps"
+      ]
+    },
+    "cable_rear": {
+      "name": "Cable rear-delt fly",
+      "inc": 1.25,
+      "cues": [
+        "Cables crossed at shoulder height",
+        "Pull out and back in a wide arc",
+        "Arms finish in line with your body"
+      ]
+    },
+    "bayesian": {
+      "name": "Bayesian cable curl",
+      "inc": 1.25,
+      "cues": [
+        "Face away from a low cable, arm behind you",
+        "Curl without the elbow drifting forward",
+        "Full stretch at the bottom"
+      ]
+    },
+    "preacher": {
+      "name": "Preacher curl",
+      "inc": 2.5,
+      "cues": [
+        "Armpits snug on the pad",
+        "Lower until arms are nearly straight, no bounce",
+        "Squeeze at the top"
+      ]
+    },
+    "hack_squat": {
+      "name": "Hack squat",
+      "inc": 5,
+      "cues": [
+        "No hack squat machine? Do back squats",
+        "Feet shoulder width, lower back stays on the pad",
+        "Go as deep as you can control, drive through the whole foot"
+      ]
+    },
+    "rdl": {
+      "name": "Romanian deadlift",
+      "inc": 2.5,
+      "cues": [
+        "Soft knees, push hips back",
+        "Bar slides down your thighs until hamstrings are fully stretched",
+        "Back flat; stand by driving hips forward"
+      ]
+    },
+    "bss": {
+      "name": "Bulgarian split squat",
+      "inc": 2.5,
+      "per": "each",
+      "cues": [
+        "Rear foot on the bench, front foot well forward",
+        "Drop straight down until the back knee nearly touches",
+        "Log one leg's reps; do both legs"
+      ]
+    },
+    "leg_curl": {
+      "name": "Seated leg curl",
+      "inc": 2.5,
+      "cues": [
+        "Pad just above your heels, thigh pad tight",
+        "Lean forward for more stretch",
+        "Pause 1 s fully curled"
+      ]
+    },
+    "leg_ext": {
+      "name": "Leg extension",
+      "inc": 2.5,
+      "cues": [
+        "Knee lined up with the machine's pivot",
+        "Lock out and squeeze 1 s",
+        "Lower slowly"
+      ]
+    },
+    "calf": {
+      "name": "Standing calf raise",
+      "inc": 5,
+      "cues": [
+        "Pause 2 s in the full stretch at the bottom",
+        "Rise as high as you can",
+        "No bouncing"
+      ]
+    },
+    "machine_ohp": {
+      "name": "Machine shoulder press",
+      "inc": 2.5,
+      "cues": [
+        "Seat so the handles start at shoulder height",
+        "Back flat on the pad, ribs down",
+        "Press up without locking hard, lower slowly to shoulder height"
+      ]
+    },
+    "pec_deck": {
+      "name": "Pec deck",
+      "inc": 2.5,
+      "cues": [
+        "Handles at chest height, shoulder blades back on the pad",
+        "Open until you feel a deep chest stretch",
+        "Squeeze the handles together for 1 s"
+      ]
+    },
+    "leg_press": {
+      "name": "Leg press",
+      "inc": 5,
+      "cues": [
+        "Log the plates you add, the same way each time",
+        "Feet shoulder width, mid-platform",
+        "Lower until knees pass 90° without your lower back lifting off the pad"
+      ]
+    }
   }
 }

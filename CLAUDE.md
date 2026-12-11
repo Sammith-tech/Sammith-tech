@@ -16,7 +16,9 @@ Personal gym + food tracker, published as a Claude artifact.
 | `lifts/{exId}` | `{w, log:[{d:"YYYY-MM-DD", w (set-1 weight), r:[reps per set]}]}`, last 30 sessions |
 | `sessions/{YYYY-MM-DD}` | `{day, name, start, end?, min?, sets:{exId:[{w,r,t}]}, beat:{exId:bool}, planned, nEx, watch?:{kcal, hr}}` |
 | `meals/{id}` | `{d:"YYYY-MM-DD", t:"HH:MM", name, kcal, p, c, f, src:"photo"|"chat"|"manual", items?:[{food, grams, kcal}]}` |
-| `goals/nutrition` | `{kcal, p, c, f}` (grams). Not set until the user sends their details. |
+| `goals/nutrition` | `{kcal, p, c, f}` (grams). |
+| `routine/skin` | `{note?, am:[{id, name, how?, days?:[JS weekdays]}], pm:[…]}`: the Care tab's steps; `days` limits a step to those weekdays (tretinoin starts Mon/Wed/Fri). |
+| `skin/{YYYY-MM-DD}` | `{done:[step ids]}` ticked that day |
 
 Progression (in the page): set 1 reps ≥ 13 → +`inc` next time; set 1 < 8 → −`inc`; else same weight, aim set-1 reps + 1. Three sessions with no gain → "stuck" note.
 
@@ -26,5 +28,6 @@ Progression (in the page): set 1 reps ≥ 13 → +`inc` next time; set 1 < 8 →
 - **Change the plan**: `db_get plan/current`, edit, `db_write` `set` with its `ifVersion`. Keep exercise ids stable so history follows; new exercise = new id. Update `app/plan.json` to match and commit.
 - **Set nutrition goals** after the user's details: `db_write` `goals/nutrition`.
 - **Review progress**: read `lifts` and `sessions`, swap stuck exercises.
+- **Change the skin routine** (e.g. tretinoin to every other night after 2 weeks): `db_get routine/skin`, edit, `db_write` with `ifVersion`.
 
-Got: 20 y, 182 cm, ~73 kg, 1 year of on-off training, goal lean and muscular (not bulky). goals/nutrition set to 2400 kcal, P 140, C 300, F 70 (small deficit). Still to come: physique photos (front, back, both sides, front and back double-biceps), gym photos (to match exercises to the equipment). Cardio plan to be added after that.
+Got: 20 y, 182 cm, ~73 kg, 1 year of on-off training, goal lean and muscular (not bulky). goals/nutrition set to 2400 kcal, P 140, C 300, F 70 (small deficit). Photos received: skinny-fat, belly fat, narrow shoulders, forward pelvic tilt. Lift history seeded from the user's past log (gym has DBs in 2.5 kg steps, pec deck, shoulder press machine, leg press). Cardio: ride to the gym, Wed long ride home, Sun easy 30-45 min, 8,000+ steps daily. Still to come: gym photos (to match exercises to the equipment).

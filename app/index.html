@@ -103,7 +103,7 @@ main{flex:1;padding:0 var(--px) 28px}
 .wl::-webkit-scrollbar{display:none}
 .wl div{height:var(--rh);line-height:var(--rh);scroll-snap-align:center;text-align:right;padding-right:calc(50% - 2px);font-size:21px;cursor:pointer;will-change:transform}
 .wu{position:absolute;left:calc(50% + 6px);top:calc(var(--rh) * 2);line-height:var(--rh);font-size:15px;font-weight:600;pointer-events:none}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 #logger:not([hidden])+.tabs{border-top:1px solid var(--line)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;color:var(--mute);text-decoration:none;font-size:11px;font-weight:600}
 .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--spring)}
@@ -131,6 +131,14 @@ main{flex:1;padding:0 var(--px) 28px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:14px;height:14px;border-radius:4px;display:inline-grid;place-items:center;font-style:normal;color:var(--red);font-size:13px}
 .detail{min-height:48px;margin:6px 0 0;font-size:15px}
+.tasks{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
+.tasks li:first-child .task{border-top:0}
+.task small{display:block;font-size:14px;color:var(--mute);line-height:1.4;margin-top:1px}
+.chk{width:26px;height:26px;margin-top:1px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;color:transparent}
+.task[aria-pressed=true] .chk{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.task[aria-pressed=true] b{color:var(--mute)}
+.chk.pop{animation:pop .4s var(--spring)}
 .ring-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
 .kring{--v:0;position:relative;width:150px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--v) * 1%),var(--fill) 0)}
 .kring.over{background:conic-gradient(var(--red) calc(var(--v) * 1%),var(--fill) 0)}
@@ -185,6 +193,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <section class="view" id="train" aria-live="polite"><p class="card note">Loading your training…</p></section>
   <section class="view" id="calendar" hidden></section>
   <section class="view" id="food" hidden></section>
+  <section class="view" id="care" hidden></section>
 </main>
 <div class="dock">
   <div id="logger" hidden>
@@ -202,6 +211,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
     <a href="#train" data-v="train"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>Train</a>
     <a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>Calendar</a>
     <a href="#food" data-v="food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4.5 3v5.5A2.5 2.5 0 0 0 7 11a2.5 2.5 0 0 0 2.5-2.5V3M17.5 21V3C15.5 4 14 7 14 10.5c0 2 1.5 3.5 3.5 3.5"/></svg>Food</a>
+    <a href="#care" data-v="care"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3 3.7 6 7.1 6 10.6a6 6 0 0 1-12 0c0-3.5 3-6.9 6-10.6z"/></svg>Care</a>
   </nav>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -256,7 +266,7 @@ const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ORDER = ['1', '2', '3', '4', '5', '6', '0'];
 const RH = 30;
 const TICK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null, anim: true, flash: null };
+const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null, anim: true, flash: null, care: null, skin: {} };
 let db = null, sample = null, q = Promise.resolve(), actx = null, mealsOff = null, wake = null, animT = null;
 const use = n => window.claude?.use ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
 const save = fn => (q = q.then(fn).catch(e => toast(e?.code === 'quota_exceeded' ? 'Storage is full. Nothing new can be saved.' : 'Couldn’t save that. Check your connection, then log it again.')));
@@ -451,11 +461,24 @@ function renderFood() {
     ${S.meals.length ? `<ul class="card meals${IN(2)}">${S.meals.map(m => `<li><button class="open" data-meal="${esc(m.id)}"><b>${esc(m.name)}</b><br><small>${esc(m.t || '')} ${m.src === 'chat' ? 'from chat' : m.src === 'photo' ? 'from photo' : ''}</small></button><span class="num">${Math.round(m.kcal || 0)}<small> kcal</small></span><small>P ${Math.round(m.p || 0)} g · C ${Math.round(m.c || 0)} g · F ${Math.round(m.f || 0)} g</small><button class="mdel" data-mdel="${esc(m.id)}" aria-label="Delete ${esc(m.name)}">Delete</button></li>`).join('')}</ul>` : `<p class="card note mute${IN(2)}">No meals logged for this day. Add a photo or send one to Claude in any chat.</p>`}`;
 }
 
+// Skin and hair routine: steps from routine/skin (Claude edits it), ticks saved per day at skin/{date}.
+function renderCare() {
+  const el = $('#care'), R = S.care, wd = new Date().getDay();
+  if (S.state !== 'ok' && S.state !== 'noplan') { el.innerHTML = stateMsg(); return; }
+  if (!R) { el.innerHTML = '<p class="card note">Your routine isn’t set yet. Ask Claude to set it up.</p>'; return; }
+  const done = new Set(S.skin.done || []);
+  const part = (key, label, i) => {
+    const items = (R[key] || []).filter(x => !x.days || x.days.includes(wd)), n = items.filter(x => done.has(x.id)).length;
+    return items.length ? `<div class="card${IN(i)}"><div class="mhead"><b>${label}</b><span class="num mute">${n}/${items.length}</span></div><ul class="tasks">${items.map(x => `<li><button class="task" data-task="${esc(x.id)}" aria-pressed="${done.has(x.id)}"><span class="chk${S.flash === 't:' + x.id ? ' pop' : ''}">${TICK}</span><span><b>${esc(x.name)}</b>${x.how ? `<small>${esc(x.how)}</small>` : ''}</span></button></li>`).join('')}</ul></div>` : '';
+  };
+  el.innerHTML = part('am', 'Morning', 0) + part('pm', 'Night', 1) + (R.note ? `<p class="card note mute${IN(2)}">${esc(R.note)}</p>` : '');
+}
+
 function render() {
-  for (const v of ['train', 'calendar', 'food']) $('#' + v).hidden = v !== S.view;
+  for (const v of ['train', 'calendar', 'food', 'care']) $('#' + v).hidden = v !== S.view;
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === S.view ? 'page' : 'false'));
   if (S.view === 'train') renderTrain();
-  else { $('#hprog').hidden = true; $('#htitle').textContent = S.view === 'food' ? 'Food' : 'Calendar'; $('#hsub').textContent = ''; S.view === 'food' ? renderFood() : renderCal(); }
+  else { $('#hprog').hidden = true; $('#htitle').textContent = { food: 'Food', care: 'Care', calendar: 'Calendar' }[S.view]; $('#hsub').textContent = ''; ({ food: renderFood, care: renderCare, calendar: renderCal })[S.view](); }
   renderLogger(); tick(); S.flash = null;
 }
 
@@ -530,6 +553,11 @@ document.addEventListener('click', e => {
   else if (ds.del) {
     if (!armed(b, '<small>Tap again</small><span class="num">Delete</span>')) return;
     const [id, i] = ds.del.split(':'), list = [...setsOf(id)]; list.splice(+i, 1); commit(id, list); S.lkey = null; render();
+  }
+  else if (ds.task) {
+    const d = new Set(S.skin.done || []);
+    if (d.has(ds.task)) d.delete(ds.task); else { d.add(ds.task); S.flash = 't:' + ds.task; }
+    const doc = S.skin = { done: [...d] }, k = today(); save(() => db.doc('skin/' + k).set(doc)); render();
   }
   else if (b.id === 'logbtn') logSet();
   else if (b.id === 'ltimer') { try { S.rest?.osc?.stop(); } catch {} S.rest = null; tick(); }
@@ -612,7 +640,7 @@ function subMeals() {
   mealsOff = db.collection('meals').where('d', '==', S.foodDate).onSnapshot(s => { S.meals = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.t || '').localeCompare(b.t || '')); render(); }, () => {});
 }
 
-const route = () => { const h = location.hash.slice(1); S.view = ['calendar', 'food'].includes(h) ? h : 'train'; animate(); render(); };
+const route = () => { const h = location.hash.slice(1); S.view = ['calendar', 'food', 'care'].includes(h) ? h : 'train'; animate(); render(); };
 addEventListener('hashchange', route);
 route();
 
@@ -626,6 +654,8 @@ route();
     if (s.exists || !s.metadata.fromCache) { clearTimeout(slow); if (S.state !== 'ok' && S.plan) animate(); S.state = S.plan ? 'ok' : 'noplan'; }
     render();
   }, fail);
+  db.doc('routine/skin').onSnapshot(s => { S.care = s.exists ? s.data() : null; render(); }, () => {});
+  db.doc('skin/' + today()).onSnapshot(s => { S.skin = s.exists ? s.data() : {}; render(); }, () => {});
   db.doc('goals/nutrition').onSnapshot(s => { S.goals = s.exists ? s.data() : null; render(); }, () => {});
   db.collection('lifts').onSnapshot(s => { S.lifts = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, () => {});
   db.collection('sessions').onSnapshot(s => { S.sessions = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if (!S.picked && sess()) S.day = sess().day; render(); }, () => {});
