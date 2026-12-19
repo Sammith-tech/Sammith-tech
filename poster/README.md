@@ -34,6 +34,7 @@ python -m socialposter post --video "G:\Stickman animations\part1.mp4" --title "
 python -m socialposter run        # keep running; posts at the time, then analyses after 6h
 python -m socialposter status
 python -m socialposter report     # ranks posts by reach to guide the next content
+python -m socialposter learn      # writes reports/next_content_guidance.md (best hour, best hooks, drop-off between parts)
 ```
 `--when` is IST by default. YouTube is uploaded right away and made public at that time; Instagram is published at that time by `run`, so keep it running.
 Reports are saved in `reports/<job>.json`.

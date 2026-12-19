@@ -85,6 +85,42 @@ def cmd_report(a):
         print(f"{score(r):>8}  {r['job']}  {r['title']}  yt={r.get('youtube')}  ig={r.get('instagram')}")
 
 
+def cmd_learn(a):
+    """Turn the 6-hour reports into guidance for the next content batch."""
+    from collections import defaultdict
+    from zoneinfo import ZoneInfo
+    from .config import env
+    tz = ZoneInfo(env("TZ_NAME", "Asia/Kolkata"))
+    reps = [json.loads(p.read_text()) for p in sorted(REPORT_DIR.glob("*.json"))]
+    if len(reps) < 2:
+        print("Need at least 2 analysed posts to compare."); return
+    sc = lambda r: r.get("youtube", {}).get("views", 0) + r.get("instagram", {}).get("reach", 0)
+    by_hour, by_part = defaultdict(list), defaultdict(list)
+    for r in reps:
+        h = jobs.datetime.fromisoformat(r["posted_at"]).astimezone(tz).hour
+        by_hour[h].append(sc(r))
+        if r.get("part"):
+            by_part[r["part"]].append(sc(r))
+    avg = lambda v: sum(v) / len(v)
+    ranked = sorted(reps, key=sc, reverse=True)
+    best_h = max(by_hour, key=lambda h: avg(by_hour[h]))
+    lines = ["# Guidance for the next content batch", "",
+             f"- Best posting hour (local): **{best_h}:00** (avg reach {avg(by_hour[best_h]):.0f})",
+             f"- Top post: \"{ranked[0]['title']}\" (reach {sc(ranked[0])}). Reuse its hook and title style.",
+             f"- Weakest post: \"{ranked[-1]['title']}\" (reach {sc(ranked[-1])}). Change its hook.", ""]
+    if by_part:
+        drop = {k: avg(v) for k, v in sorted(by_part.items())}
+        lines.append("- Reach by part number: " + ", ".join(f"part {k}: {v:.0f}" for k, v in drop.items()))
+        if 1 in drop and max(drop) > 1 and drop[max(drop)] < drop[1] * 0.5:
+            lines.append("  - Big drop-off in later parts: end each part on a stronger cliffhanger and say 'follow for next part' earlier.")
+    ig = [r["instagram"] for r in reps if r.get("instagram")]
+    if ig and any("ig_reels_avg_watch_time" in i for i in ig):
+        lines.append("- Compare average watch time across posts; shorten or tighten the slow openings.")
+    out = REPORT_DIR / "next_content_guidance.md"
+    out.write_text("\n".join(lines) + "\n")
+    print("\n".join(lines)); print(f"\nSaved to {out}")
+
+
 def cmd_status(a):
     for j in jobs.load():
         print(j["id"], j["status"], j["when"], j["title"], j.get("last_error", ""))
@@ -103,6 +139,7 @@ def main():
     q.add_argument("--series"); q.add_argument("--part", type=int)
     q.set_defaults(f=cmd_post)
     r = s.add_parser("run"); r.add_argument("--once", action="store_true"); r.set_defaults(f=cmd_run)
+    s.add_parser("learn", help="make guidance for next content from reports").set_defaults(f=cmd_learn)
     s.add_parser("status").set_defaults(f=cmd_status)
     s.add_parser("report").set_defaults(f=cmd_report)
     a = p.parse_args(); a.f(a)
