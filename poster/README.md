@@ -13,7 +13,7 @@ copy .env.example .env                              # then fill in .env (never s
 ### 1. YouTube
 1. console.cloud.google.com -> new project -> APIs & Services -> enable **YouTube Data API v3**.
 2. OAuth consent screen: External, add your own Google account under **Test users**.
-3. Credentials -> Create OAuth client ID -> **Desktop app**. Copy Client ID/Secret into `.env` (`YT_CLIENT_ID`, `YT_CLIENT_SECRET`).
+3. Credentials -> OAuth client -> **Desktop app** -> click **Download JSON** and save it in the poster folder (any name starting with `client_secret`). No copy-pasting needed. (Or fill YT_CLIENT_ID/YT_CLIENT_SECRET in .env.)
 4. Run `python -m socialposter auth-youtube` and approve in the browser.
 5. Note: uploads from unaudited API projects may be forced private. Request the audit at
    https://support.google.com/youtube/contact/yt_api_form. Quota: 10,000 units/day, about 6 uploads/day.

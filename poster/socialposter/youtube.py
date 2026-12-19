@@ -8,7 +8,7 @@ from urllib.parse import urlencode, urlparse, parse_qs
 
 import requests
 
-from .config import TOKEN_DIR, env
+from .config import TOKEN_DIR, yt_client
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -18,8 +18,7 @@ PORT = 8765
 
 
 def authorize() -> None:
-    cid = env("YT_CLIENT_ID", required=True)
-    secret = env("YT_CLIENT_SECRET", required=True)
+    cid, secret = yt_client()
     redirect = f"http://localhost:{PORT}/"
     code_box: dict = {}
 
@@ -62,8 +61,7 @@ def _access_token() -> str:
     if time.time() < tok["obtained_at"] + tok.get("expires_in", 0) - 60:
         return tok["access_token"]
     r = requests.post(TOKEN_URL, data={
-        "client_id": env("YT_CLIENT_ID", required=True),
-        "client_secret": env("YT_CLIENT_SECRET", required=True),
+        "client_id": yt_client()[0], "client_secret": yt_client()[1],
         "refresh_token": tok["refresh_token"], "grant_type": "refresh_token"}, timeout=30)
     r.raise_for_status()
     tok.update(r.json())
