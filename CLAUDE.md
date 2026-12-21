@@ -17,6 +17,7 @@ Personal gym + food tracker, published as a Claude artifact.
 | `sessions/{YYYY-MM-DD}` | `{day, name, start, end?, min?, sets:{exId:[{w,r,t}]}, beat:{exId:bool}, planned, nEx, watch?:{kcal, hr}}` |
 | `meals/{id}` | `{d:"YYYY-MM-DD", t:"HH:MM", name, kcal, p, c, f, src:"photo"|"chat"|"manual", items?:[{food, grams, kcal}]}` |
 | `foods/{slug}` | `{t, at}`: one remembered food as plain text, e.g. `Nandini slim milk, per 200 ml: <kcal> kcal, P <g> g, C <g> g, F <g> g`. The page feeds every `t` into its photo estimate; a plain "milk" means the ordinary one. Estimates add named products here; the user edits by deleting and re-adding (same name = same id). |
+| `pain/{YYYY-MM-DD}` | `{n}`: shoulder pain 0 (none) to 10 (worst), one per day, set on the Care tab. When it stays 5+ for 3 days, swap pressing work for lighter options. |
 | `goals/nutrition` | `{kcal, p, c, f}` (grams). |
 | `routine/skin` | `{note?, am:[{id, name, how?, days?:[JS weekdays]}], pm:[…]}`: the Care tab's steps; `days` limits a step to those weekdays (tretinoin starts Mon/Wed/Fri). |
 | `skin/{YYYY-MM-DD}` | `{done:[step ids]}` ticked that day |

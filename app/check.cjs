@@ -48,7 +48,7 @@ function mock(seed) {
   // December food (goal 2600 kcal, 150 g protein; 6th not logged) and skin ticks for the consistency calendars.
   [[1, 2550, 150], [2, 2700, 140], [3, 2500, 120], [4, 1900, 90], [5, 2620, 155], [7, 3300, 160], [8, 2580, 148], [9, 2610, 138], [10, 2450, 150], [11, 2200, 100], [12, 2650, 152], [13, 2590, 145]]
     .forEach(([d, kcal, p]) => seed['meals/m' + d] = { d: '2026-12-' + String(d).padStart(2, '0'), t: '13:00', name: 'Lunch', kcal, p, c: 0, f: 0, src: 'manual' });
-  Object.assign(seed, { 'skin/2026-12-07': { done: ['am_spf', 'pm_tret'] }, 'skin/2026-12-08': { done: ['am_spf'] }, 'skin/2026-12-09': { done: ['am_spf'] }, 'skin/2026-12-10': { done: [] }, 'skin/2026-12-13': { done: ['am_spf', 'pm_sun'] } });
+  Object.assign(seed, { 'pain/2026-12-10': { n: 2 }, 'pain/2026-12-11': { n: 3 }, 'pain/2026-12-12': { n: 5 }, 'pain/2026-12-13': { n: 8 }, 'skin/2026-12-07': { done: ['am_spf', 'pm_tret'] }, 'skin/2026-12-08': { done: ['am_spf'] }, 'skin/2026-12-09': { done: ['am_spf'] }, 'skin/2026-12-10': { done: [] }, 'skin/2026-12-13': { done: ['am_spf', 'pm_sun'] } });
   for (const [k, v] of Object.entries(sessions)) seed['sessions/' + k] = v;
   const browser = await chromium.launch();
   for (const scheme of ['light', 'dark']) {
@@ -141,6 +141,18 @@ function mock(seed) {
       await page.click('[data-task=am_spf]');
       await page.waitForFunction(() => window.__store.get('skin/2026-12-14')?.done?.includes('am_spf'));
       assert.equal(await page.getAttribute('[data-task=am_spf]', 'aria-pressed'), 'true');
+    }
+    if (scheme === 'light') {
+      await page.click('[data-pain="4"]');
+      await page.waitForFunction(() => window.__store.get('pain/2026-12-14')?.n === 4);
+      assert.equal(await page.getAttribute('[data-pain="4"]', 'aria-pressed'), 'true');
+      assert.match(await page.textContent('#care'), /4 \/ 10/);
+      await page.click('[data-pain="7"]');
+      await page.waitForFunction(() => window.__store.get('pain/2026-12-14')?.n === 7);
+      await page.click('[data-pain="7"]'); // same number again clears it
+      await page.waitForFunction(() => !window.__store.has('pain/2026-12-14'));
+      await page.click('[data-pain="6"]');
+      await page.waitForFunction(() => window.__store.get('pain/2026-12-14')?.n === 6);
     }
     await page.screenshot({ path: path.join(out, `care-${scheme}.png`) });
     await page.click('#histbtn'); await page.waitForTimeout(900);

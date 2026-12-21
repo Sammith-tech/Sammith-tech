@@ -226,6 +226,12 @@ dialog h2{margin:0 0 10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .foods li:first-child{border-top:0}
 .foodsbtn{width:100%;margin:-6px 0 14px}
 .ghost:disabled{opacity:.4}
+.meter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pn{min-height:44px;border-radius:12px;font-size:16px;font-weight:700;background:color-mix(in oklab,var(--red) var(--s),var(--h0))}
+.pn.hot{color:light-dark(#fff,#1A0505)}
+.pn[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.trend{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:6px}
+.trend i{flex:1;border-radius:3px;background:var(--red)}.trend i.none{background:var(--fill)}
 .items{font-size:14px;color:var(--mute);margin:0 0 10px}
 details{font-size:15px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
@@ -331,7 +337,7 @@ const FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const ORDER = ['1', '2', '3', '4', '5', '6', '0'];
 const RH = 30;
 const TICK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null, anim: true, flash: null, care: null, skin: {}, foods: [] };
+const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null, anim: true, flash: null, care: null, skin: {}, foods: [], pain: {} };
 let db = null, sample = null, q = Promise.resolve(), actx = null, mealsOff = null, wake = null, animT = null;
 const use = n => window.claude?.use ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
 const save = fn => (q = q.then(fn).catch(e => toast(e?.code === 'quota_exceeded' ? 'Storage is full. Nothing new can be saved.' : 'Couldn’t save that. Check your connection, then log it again.')));
@@ -527,6 +533,17 @@ function renderFood() {
     ${S.meals.length ? `<ul class="card meals${IN(2)}">${S.meals.map(m => `<li><button class="open" data-meal="${esc(m.id)}"><b>${esc(m.name)}</b><br><small>${esc(m.t || '')} ${m.src === 'chat' ? 'from chat' : m.src === 'photo' ? 'from photo' : ''}</small></button><span class="num">${Math.round(m.kcal || 0)}<small> kcal</small></span><small>P ${Math.round(m.p || 0)} g · C ${Math.round(m.c || 0)} g · F ${Math.round(m.f || 0)} g</small><button class="mdel" data-mdel="${esc(m.id)}" aria-label="Delete ${esc(m.name)}">Delete</button></li>`).join('')}</ul>` : `<p class="card note mute${IN(2)}">No meals logged for this day. Add a photo or send one to Claude in any chat.</p>`}`;
 }
 
+// Shoulder pain, 0 to 10 once a day at pain/{date}; the bars show the last 14 days.
+function painCard(i) {
+  const v = S.pain[today()]?.n, ds = [...Array(14)].map((_, j) => { const d = new Date(); d.setDate(d.getDate() - 13 + j); return S.pain[ymd(d)]?.n; });
+  const got = ds.filter(x => x != null), avg = got.length ? (got.reduce((a, b) => a + b, 0) / got.length).toFixed(1) : null;
+  return `<div class="card${IN(i)}"><div class="mhead"><b>Shoulder pain</b><span class="num mute">${v == null ? 'not set' : v + ' / 10'}</span></div>
+    <div class="meter" role="group" aria-label="Shoulder pain today, 0 to 10">${[...Array(11).keys()].map(n => `<button class="pn${n >= 6 ? ' hot' : ''}" style="--s:${n * 10}%" data-pain="${n}" aria-pressed="${v === n}">${n}</button>`).join('')}</div>
+    <p class="mute note">0 none, 10 worst. Tap the same number again to clear.</p>
+    <div class="trend" role="img" aria-label="Last 14 days of shoulder pain${avg ? ', average ' + avg : ''}">${ds.map(n => `<i${n == null ? ' class="none" style="height:4%"' : ` style="height:${Math.max(8, n * 10)}%"`}></i>`).join('')}</div>
+    <p class="mute note">Last 14 days${avg ? ' · average ' + avg : ''}</p></div>`;
+}
+
 // Skin and hair routine: steps from routine/skin (Claude edits it), ticks saved per day at skin/{date}.
 function renderCare() {
   const el = $('#care'), R = S.care, wd = new Date().getDay();
@@ -537,7 +554,7 @@ function renderCare() {
     const items = (R[key] || []).filter(x => !x.days || x.days.includes(wd)), n = items.filter(x => done.has(x.id)).length;
     return items.length ? `<div class="card${IN(i)}"><div class="mhead"><b>${label}</b><span class="num mute">${n}/${items.length}</span></div><ul class="tasks">${items.map(x => `<li><button class="task" data-task="${esc(x.id)}" aria-pressed="${done.has(x.id)}"><span class="chk${S.flash === 't:' + x.id ? ' pop' : ''}">${TICK}</span><span><b>${esc(x.name)}</b>${x.how ? `<small>${esc(x.how)}</small>` : ''}</span></button></li>`).join('')}</ul></div>` : '';
   };
-  el.innerHTML = part('am', 'Morning', 0) + part('pm', 'Night', 1) + (R.note ? `<p class="card note mute${IN(2)}">${esc(R.note)}</p>` : '');
+  el.innerHTML = part('am', 'Morning', 0) + part('pm', 'Night', 1) + painCard(2) + (R.note ? `<p class="card note mute${IN(3)}">${esc(R.note)}</p>` : '');
 }
 
 // Consistency calendar (the button at the bottom right of Food and Care): each day shaded from pale to strong.
@@ -689,6 +706,11 @@ document.addEventListener('click', e => {
   else if (ds.del) {
     if (!armed(b, '<small>Tap again</small><span class="num">Delete</span>')) return;
     const [id, i] = ds.del.split(':'), list = [...setsOf(id)]; list.splice(+i, 1); commit(id, list); S.lkey = null; render();
+  }
+  else if (ds.pain) {
+    const k = today(), n = +ds.pain;
+    if (S.pain[k]?.n === n) { delete S.pain[k]; save(() => db.doc('pain/' + k).delete()); } else { S.pain[k] = { n }; save(() => db.doc('pain/' + k).set({ n })); }
+    render();
   }
   else if (ds.task) {
     const d = new Set(S.skin.done || []);
@@ -845,6 +867,7 @@ route();
   db.doc('routine/skin').onSnapshot(s => { S.care = s.exists ? s.data() : null; render(); }, () => {});
   db.doc('skin/' + today()).onSnapshot(s => { S.skin = s.exists ? s.data() : {}; render(); }, () => {});
   db.doc('goals/nutrition').onSnapshot(s => { S.goals = s.exists ? s.data() : null; render(); }, () => {});
+  db.collection('pain').onSnapshot(s => { S.pain = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, () => {});
   db.collection('foods').onSnapshot(s => { S.foods = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0)); drawFoods(); render(); }, () => {});
   db.collection('lifts').onSnapshot(s => { S.lifts = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, () => {});
   db.collection('sessions').onSnapshot(s => { S.sessions = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if (!S.picked && sess()) S.day = sess().day; render(); }, () => {});
