@@ -34,8 +34,8 @@ function mock(seed) {
   const doc = p => ({ id: p.split('/').pop(), path: p, get: async () => snap(p), set: async d => { store.set(p, JSON.parse(JSON.stringify(d))); changed(); }, delete: async () => { store.delete(p); changed(); }, onSnapshot: cb => sub(() => cb(snap(p))) });
   const col = (c, f) => ({ where: (a, op, b) => col(c, [a, op, b]), get: async () => { const d = docs(c, f); return { docs: d, size: d.length, empty: !d.length }; }, doc: (id = Math.random().toString(36).slice(2)) => doc(c + '/' + id), onSnapshot: cb => sub(() => { const d = docs(c, f); cb({ docs: d, size: d.length, empty: !d.length, metadata: { fromCache: false } }); }) });
   const sample = Object.assign(async () => ({ text: '' }), {
-    json: async () => ({ name: 'Chicken rice bowl', items: [{ food: 'rice', grams: 220, kcal: 285 }, { food: 'grilled chicken', grams: 150, kcal: 250 }], kcal: 640, protein: 48, carbs: 72, fat: 16, confidence: 'medium', note: 'Cooking oil is the biggest guess.' }),
-    limits: async () => ({ images: { maxCount: 1, mediaTypes: ['image/jpeg', 'image/png'] } }),
+    json: async (prompt, o) => { window.__prompt = prompt; window.__nimg = [o.images].flat().length; return { name: 'Chicken rice bowl', items: [{ food: 'rice', grams: 220, kcal: 285 }, { food: 'grilled chicken', grams: 150, kcal: 250 }], kcal: 640, protein: 48, carbs: 72, fat: 16, confidence: 'medium', note: 'Cooking oil is the biggest guess.', known: [{ name: 'Slim milk', per: '200 ml', kcal: 90, protein: 7, carbs: 10, fat: 2 }] }; },
+    limits: async () => ({ images: { maxCount: 6, mediaTypes: ['image/jpeg', 'image/png'] } }),
   });
   window.__store = store;
   window.claude = { use: async n => n === 'db' ? { doc, collection: c => col(c) } : n === 'sample' ? sample : null };
@@ -97,9 +97,27 @@ function mock(seed) {
     await page.click('a[data-v=food]'); await page.waitForTimeout(1300);
     if (scheme === 'light') {
       const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-      await page.setInputFiles('#photo', { name: 'meal.png', mimeType: 'image/png', buffer: png });
+      // My foods: add one by hand; it goes into the estimate prompt. Then a before photo plus an after photo.
+      await page.click('[data-foods]'); await page.waitForTimeout(500);
+      await page.fill('#foodtxt', 'Nandini slim milk: 200 ml = 90 kcal, P 7 g'); await page.click('#foodform .primary');
+      await page.waitForFunction(() => window.__store.has('foods/nandini-slim-milk'));
+      assert.match(await page.textContent('#foodlist'), /Nandini slim milk/);
+      await page.screenshot({ path: path.join(out, 'foods-dialog.png') });
+      await page.click('#foodform [data-close]'); await page.waitForTimeout(400);
+      await page.setInputFiles('#photo', [{ name: 'before.png', mimeType: 'image/png', buffer: png }]);
+      await page.setInputFiles('#paft', { name: 'after.png', mimeType: 'image/png', buffer: png });
+      assert.equal(await page.locator('#mph li').count(), 2);
+      assert.match(await page.textContent('#mph li:nth-child(1) .tag'), /Before/);
+      assert.match(await page.textContent('#mph li:nth-child(2) .tag'), /After/);
+      await page.fill('[data-pd="0"]', 'Chicken curry in a steel box'); await page.fill('[data-pd="1"]', 'a quarter left');
       await page.click('#mgo');
       await page.waitForFunction(() => document.querySelector('#mkcal').value === '640');
+      const ask = await page.evaluate(() => ({ p: window.__prompt, n: window.__nimg }));
+      assert.equal(ask.n, 2, 'both photos are sent');
+      assert.match(ask.p, /Photo 1 \(before[^]*Chicken curry in a steel box[^]*Photo 2 \(after[^]*a quarter left/);
+      assert.match(ask.p, /Nandini slim milk: 200 ml = 90 kcal/, 'my foods go into the prompt');
+      assert.match(await page.textContent('#mstat'), /Remembered: Slim milk/);
+      await page.waitForFunction(() => window.__store.has('foods/slim-milk'));
       await page.screenshot({ path: path.join(out, 'meal-dialog.png') });
       await page.click('#mealform .primary');
       await page.waitForSelector('.meals li');

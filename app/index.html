@@ -212,7 +212,20 @@ dialog h2{margin:0 0 10px;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .fl input{display:block;width:100%;margin-top:4px;font-size:17px;color:var(--ink);background:var(--fill);border:1px solid var(--edge);border-radius:12px;min-height:48px;padding:8px 12px}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
-#mimg{max-width:100%;max-height:200px;border-radius:14px;display:block;margin:0 0 10px}
+.mph{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+.mph li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}
+.mph img{width:72px;height:72px;object-fit:cover;border-radius:14px;background:var(--fill)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.tag{font-size:12px;font-weight:700;padding:0 12px;min-height:44px;border-radius:99px;background:var(--fill)}
+.tag.aft{background:var(--acc);color:var(--on-acc)}
+.prm{min-height:44px;font-size:14px;font-weight:600;color:var(--mute)}
+.prm.sure{color:var(--red)}
+.mph input{display:block;width:100%;font-size:16px;color:var(--ink);background:var(--fill);border:1px solid var(--edge);border-radius:12px;min-height:44px;padding:6px 12px}
+.foods{list-style:none;margin:0 0 10px;padding:0;font-size:15px}
+.foods li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--line)}
+.foods li:first-child{border-top:0}
+.foodsbtn{width:100%;margin:-6px 0 14px}
+.ghost:disabled{opacity:.4}
 .items{font-size:14px;color:var(--mute);margin:0 0 10px}
 details{font-size:15px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
@@ -273,11 +286,20 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <div class="row2"><button type="button" class="ghost" data-close>Cancel</button><button class="primary">Save workout</button></div>
 </form></dialog>
 
+<dialog id="foodsdlg"><form id="foodform">
+  <h2>My foods</h2>
+  <p class="mute">Tell me how your foods differ and I use it in every estimate. A plain “milk” always means normal milk.</p>
+  <ul class="foods" id="foodlist"></ul>
+  <label class="fl">Add a food<input id="foodtxt" maxlength="200" autocomplete="off" placeholder="e.g. my protein shake: 1 scoop + 300 ml water = 140 kcal, P 25 g"></label>
+  <div class="row2"><button type="button" class="ghost" data-close>Close</button><button class="primary">Add</button></div>
+</form></dialog>
+
 <dialog id="mealdlg"><form id="mealform">
   <h2 id="mtitle">Meal</h2>
-  <img id="mimg" alt="Your meal photo" hidden>
   <div id="mest">
-    <label class="fl">Anything the photo can't show?<input id="mnote" autocomplete="off" placeholder="e.g. cooked in ghee, 2 rotis under the curry"></label>
+    <ul class="mph" id="mph"></ul>
+    <div class="row2"><label class="ghost filebtn">Add photos<input type="file" id="padd" class="vh" multiple></label><label class="ghost filebtn">Add after photo<input type="file" id="paft" class="vh" multiple></label></div>
+    <p class="note mute">Photos are sorted by the time they were taken. No after photo means you finished everything shown.</p>
     <button type="button" class="ghost" id="mgo" style="width:100%">Estimate with Claude</button>
     <p id="mstat" class="mute" role="status"></p>
   </div>
@@ -309,7 +331,7 @@ const FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const ORDER = ['1', '2', '3', '4', '5', '6', '0'];
 const RH = 30;
 const TICK = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null, anim: true, flash: null, care: null, skin: {} };
+const S = { state: 'loading', plan: null, goals: null, lifts: {}, sessions: {}, meals: [], view: 'train', day: String(new Date().getDay()), open: null, lkey: null, rest: null, month: new Date(), pick: null, foodDate: today(), img: null, anim: true, flash: null, care: null, skin: {}, foods: [] };
 let db = null, sample = null, q = Promise.resolve(), actx = null, mealsOff = null, wake = null, animT = null;
 const use = n => window.claude?.use ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null);
 const save = fn => (q = q.then(fn).catch(e => toast(e?.code === 'quota_exceeded' ? 'Storage is full. Nothing new can be saved.' : 'Couldn’t save that. Check your connection, then log it again.')));
@@ -500,7 +522,8 @@ function renderFood() {
     <div class="card${IN(0)}"><div class="ring-row"><div class="kring${tot.kcal > (g?.kcal || Infinity) ? ' over' : ''}${S.anim ? ' in' : ''}" style="--v:${pct}" role="img" aria-label="${Math.round(tot.kcal)} of ${g?.kcal || '–'} kcal"><div><span class="num">${Math.round(tot.kcal).toLocaleString()}</span><small>${g?.kcal ? 'of ' + g.kcal.toLocaleString() + ' kcal' : 'kcal'}</small></div></div>
     <div class="macros${S.anim ? ' in' : ''}">${bar('Protein', tot.p, g?.p)}${bar('Carbs', tot.c, g?.c)}${bar('Fat', tot.f, g?.f)}</div></div>
     ${g ? '' : '<p class="mute">Goals appear here once Claude sets them from your details.</p>'}</div>
-    <div class="actions${IN(1)}">${S.img ? `<label class="primary filebtn">Add meal photo<input type="file" id="photo" class="vh" accept="${esc(S.img.mediaTypes.join(','))}"></label>` : ''}<button class="ghost" id="manual" ${S.img ? '' : 'style="grid-column:1/-1"'}>Add by hand</button></div>
+    <div class="actions${IN(1)}">${S.img ? `<label class="primary filebtn">Add meal photos<input type="file" id="photo" class="vh" multiple accept="${esc(S.img.mediaTypes.join(','))}"></label>` : ''}<button class="ghost" id="manual" ${S.img ? '' : 'style="grid-column:1/-1"'}>Add by hand</button></div>
+    <button class="ghost foodsbtn${IN(1)}" data-foods>My foods · ${S.foods.length}</button>
     ${S.meals.length ? `<ul class="card meals${IN(2)}">${S.meals.map(m => `<li><button class="open" data-meal="${esc(m.id)}"><b>${esc(m.name)}</b><br><small>${esc(m.t || '')} ${m.src === 'chat' ? 'from chat' : m.src === 'photo' ? 'from photo' : ''}</small></button><span class="num">${Math.round(m.kcal || 0)}<small> kcal</small></span><small>P ${Math.round(m.p || 0)} g · C ${Math.round(m.c || 0)} g · F ${Math.round(m.f || 0)} g</small><button class="mdel" data-mdel="${esc(m.id)}" aria-label="Delete ${esc(m.name)}">Delete</button></li>`).join('')}</ul>` : `<p class="card note mute${IN(2)}">No meals logged for this day. Add a photo or send one to Claude in any chat.</p>`}`;
 }
 
@@ -684,12 +707,21 @@ document.addEventListener('click', e => {
     if (!armed(b, 'Tap again to delete')) return;
     S.meals = S.meals.filter(m => m.id !== ds.mdel); save(() => db.doc('meals/' + ds.mdel).delete()); render();
   }
+  else if (ds.pa) { mph[+ds.pa].after = !mph[+ds.pa].after; drawPhotos(); }
+  else if (ds.prm) { URL.revokeObjectURL(mph[+ds.prm].url); mph.splice(+ds.prm, 1); drawPhotos(); }
+  else if (ds.fdel) { if (!armed(b, 'Tap again')) return; S.foods = S.foods.filter(x => x.id !== ds.fdel); save(() => db.doc('foods/' + ds.fdel).delete()); drawFoods(); render(); }
+  else if ('foods' in ds) { drawFoods(); $('#foodsdlg').showModal(); }
   else if ('close' in ds) shut(b.closest('dialog'));
   else if (b.id === 'histbtn') openHist();
   else if (ds.hm) { hist.m = new Date(hist.m.getFullYear(), hist.m.getMonth() + +ds.hm, 1); hist.pick = null; loadHist(); }
   else if (ds.hd) { hist.pick = hist.pick === ds.hd ? null : ds.hd; renderHist(); }
 });
-document.addEventListener('change', e => { if (e.target.id === 'photo') { const f = e.target.files[0]; e.target.value = ''; if (f) openMeal({ src: 'photo' }, f); } });
+document.addEventListener('change', e => {
+  const id = e.target.id; if (!['photo', 'padd', 'paft'].includes(id)) return;
+  const fs = [...e.target.files]; e.target.value = '';
+  if (fs.length) id === 'photo' ? openMeal({ src: 'photo' }, fs) : addPhotos(fs, id === 'paft');
+});
+document.addEventListener('input', e => { if (e.target.dataset.pd) mph[+e.target.dataset.pd].desc = e.target.value; });
 
 function openFinish() {
   const s = sess(); if (!s) return;
@@ -707,38 +739,78 @@ $('#finform').addEventListener('submit', e => {
   shut($('#findlg')); toast('Workout saved.'); render();
 });
 
-let mfile = null, mid = null, mctl = null;
-function openMeal(m, file) {
-  mid = m.id || null; mfile = file || null;
-  $('#mtitle').textContent = mid ? 'Edit meal' : file ? 'Meal from photo' : 'Add meal';
+// Meal photos: each has its own description. They sort by the time they were taken; an "after" photo shows what is left.
+let mph = [], pn = 0, mid = null, mctl = null;
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'food';
+const clock = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function addPhotos(files, after) {
+  const max = S.img?.maxCount || 6;
+  for (const f of files) {
+    if (mph.length >= max) { toast(`Up to ${max} photos per meal.`); break; }
+    mph.push({ f, url: URL.createObjectURL(f), after, desc: '', ts: f.lastModified || Date.now(), n: pn++ });
+  }
+  mph.sort((a, b) => a.ts - b.ts || a.n - b.n);
+  drawPhotos();
+}
+function drawPhotos() {
+  $('#mph').innerHTML = mph.map((p, i) => `<li><img src="${p.url}" alt=""><div><div class="prow"><button type="button" class="tag${p.after ? ' aft' : ''}" data-pa="${i}" aria-label="Photo ${i + 1}, ${p.after ? 'after' : 'before'}. Tap to switch.">${p.after ? 'After' : 'Before'} · ${clock(p.ts)}</button><button type="button" class="prm" data-prm="${i}">Remove</button></div><input data-pd="${i}" value="${esc(p.desc)}" maxlength="200" autocomplete="off" aria-label="Photo ${i + 1} description" placeholder="${p.after ? 'What is left, e.g. a quarter of the curry' : 'What is it, e.g. Nandini slim milk, 1 cup'}"></div></li>`).join('');
+  $('#mgo').disabled = !mph.length;
+}
+function drawFoods() {
+  $('#foodlist').innerHTML = S.foods.length ? S.foods.map(x => `<li><span>${esc(x.t)}</span><button type="button" class="prm" data-fdel="${esc(x.id)}">Delete</button></li>`).join('') : '<li class="mute">Nothing saved yet. Estimates add the foods you name, or add your own below.</li>';
+}
+$('#foodform').addEventListener('submit', e => {
+  e.preventDefault(); const t = $('#foodtxt').value.trim().slice(0, 200); if (!t || !db) return;
+  const id = slug(t.split(/[:,=]/)[0]), at = Date.now();
+  S.foods = S.foods.filter(x => x.id !== id).concat({ id, t, at }); save(() => db.doc('foods/' + id).set({ t, at }));
+  $('#foodtxt').value = ''; drawFoods(); render();
+});
+function openMeal(m, files) {
+  mid = m.id || null;
+  $('#mtitle').textContent = mid ? 'Edit meal' : files ? 'Meal from photos' : 'Add meal';
   $('#mname').value = m.name || ''; $('#mkcal').value = m.kcal ?? ''; $('#mp').value = m.p ?? ''; $('#mc').value = m.c ?? ''; $('#mf').value = m.f ?? '';
   $('#mitems').textContent = (m.items || []).map(i => `${i.food} ${i.grams} g`).join(', ');
-  $('#mest').hidden = !file; $('#mstat').textContent = ''; $('#mnote').value = '';
-  const img = $('#mimg'); if (img.src) URL.revokeObjectURL(img.src); img.hidden = !file; if (file) img.src = URL.createObjectURL(file); else img.removeAttribute('src');
+  $('#mest').hidden = !files; $('#mstat').textContent = ''; mph = []; drawPhotos();
+  $('#padd').accept = $('#paft').accept = S.img?.mediaTypes.join(',') || 'image/*';
+  if (files) addPhotos(files, false);
   $('#mealdlg').dataset.src = m.src || 'manual';
   $('#mealdlg').showModal();
 }
 const errCopy = c => ({ not_granted: 'Photo estimates are off for this page. Enter the meal by hand.', sampling_disabled: 'Claude isn’t available on this account. Enter the meal by hand.', images_unavailable: 'Photo estimates aren’t available here. Enter the meal by hand.', rate_limited: 'You’ve hit your Claude usage limit or sent too many at once. Try again later.', image_rejected: 'That photo couldn’t be read. Try a JPEG or PNG under 20 MB.', session_expired: 'Sign in to Claude again, then retry.', cancelled: '' }[c] ?? 'Couldn’t estimate this one. Try again or enter it by hand.');
 $('#mgo').addEventListener('click', async () => {
-  if (!sample || !mfile) return;
+  if (!sample || !mph.length) return;
   const b = $('#mgo'); b.disabled = true; $('#mstat').textContent = 'Thinking… this can take up to a minute.';
   mctl = new AbortController();
   try {
-    const r = await sample.json(`You estimate the nutrition of one meal from a photo, for a calorie tracker. Note from the person (may be empty): ${JSON.stringify($('#mnote').value.slice(0, 300))}.
-Identify each food, estimate its portion in grams using the plate, hands and utensils for scale, and count visible or typical cooking oil, butter, ghee and sauces.
-Reply with only JSON in this shape, numbers for the whole meal, protein, carbs and fat in grams:
-{"name":"short meal name","items":[{"food":"rice","grams":200,"kcal":260}],"kcal":0,"protein":0,"carbs":0,"fat":0,"confidence":"low","note":"one short sentence on what most affects accuracy"}`, { images: [mfile], signal: mctl.signal });
+    const list = mph.map((p, i) => `Photo ${i + 1} (${p.after ? 'after, what is left' : 'before'}, taken ${clock(p.ts)}): ${JSON.stringify(p.desc.slice(0, 200))}`).join('\n');
+    const r = await sample.json(`You estimate the nutrition of what one person ate, for a calorie tracker. The photos are attached in time order:
+${list}
+A "before" photo shows food before eating. An "after" photo shows what is left, usually the same container. What was eaten is the amount before minus the amount left. With no after photo, the person finished everything shown. Use each description from the person: it can name a product or say how much.
+Identify each food, estimate its portion in grams using the container, plate, hands and utensils for scale, and count visible or typical cooking oil, butter, ghee and sauces.
+The person's own foods. Use them first when a description or photo matches. A plain word like "milk" means the ordinary version, never a special one listed here: ${JSON.stringify(S.foods.slice(-80).map(x => x.t))}
+Reply with only JSON in this shape, numbers for what was eaten, protein, carbs and fat in grams:
+{"name":"short meal name","items":[{"food":"rice","grams":200,"kcal":260}],"kcal":0,"protein":0,"carbs":0,"fat":0,"confidence":"low","note":"one short sentence on what most affects accuracy","known":[{"name":"","per":"","kcal":0,"protein":0,"carbs":0,"fat":0}]}
+"known" lists only specific products or variants the person named (a brand, slim or full-fat, a home recipe) that are not in their own foods above, per one serving or per 100 g or ml. Use label values if a label is visible, otherwise typical ones. Use [] when there are none.`, { images: mph.map(p => p.f), signal: mctl.signal });
     const n = x => Math.max(0, Math.round(Number(x) || 0));
     $('#mname').value = String(r?.name || 'Meal').slice(0, 80); $('#mkcal').value = n(r?.kcal); $('#mp').value = n(r?.protein); $('#mc').value = n(r?.carbs); $('#mf').value = n(r?.fat);
     $('#mitems').textContent = (Array.isArray(r?.items) ? r.items : []).slice(0, 12).map(i => `${String(i.food ?? '').slice(0, 40)} ${n(i.grams)} g`).join(', ');
-    $('#mstat').textContent = `Confidence ${String(r?.confidence || 'low')}. ${String(r?.note || '').slice(0, 200)} Check the numbers, then save.`;
+    // Remember products the person named, once; their own edits to a food are never overwritten.
+    const fresh = [];
+    for (const k of (Array.isArray(r?.known) ? r.known : []).slice(0, 5)) {
+      const name = String(k?.name ?? '').trim().slice(0, 60), id = slug(name);
+      if (!name || S.foods.some(x => x.id === id)) continue;
+      const t = `${name}, per ${String(k.per || '1 serving').slice(0, 30)}: ${n(k.kcal)} kcal, P ${n(k.protein)} g, C ${n(k.carbs)} g, F ${n(k.fat)} g`, at = Date.now();
+      S.foods.push({ id, t, at }); save(() => db.doc('foods/' + id).set({ t, at })); fresh.push(name);
+    }
+    if (fresh.length) render();
+    $('#mstat').textContent = `Confidence ${String(r?.confidence || 'low')}. ${String(r?.note || '').slice(0, 200)} Check the numbers, then save.` + (fresh.length ? ` Remembered: ${fresh.join(', ')}. Fix or delete it under My foods.` : '');
     $('#mealdlg').dataset.items = JSON.stringify((Array.isArray(r?.items) ? r.items : []).slice(0, 12).map(i => ({ food: String(i.food ?? '').slice(0, 40), grams: n(i.grams), kcal: n(i.kcal) })));
   } catch (e) {
     $('#mstat').textContent = errCopy(e?.code);
     if (['not_granted', 'sampling_disabled', 'images_unavailable', 'not_declared'].includes(e?.code)) { S.img = null; render(); }
   } finally { b.disabled = false; }
 });
-$('#mealdlg').addEventListener('close', () => { mctl?.abort(); $('#mealdlg').dataset.items = ''; });
+$('#mealdlg').addEventListener('close', () => { mctl?.abort(); $('#mealdlg').dataset.items = ''; mph.forEach(p => URL.revokeObjectURL(p.url)); mph = []; });
 $('#mealform').addEventListener('submit', e => {
   e.preventDefault(); if (!db) return;
   const n = id => Math.max(0, Math.round(num($(id).value) || 0)), old = S.meals.find(m => m.id === mid);
@@ -773,6 +845,7 @@ route();
   db.doc('routine/skin').onSnapshot(s => { S.care = s.exists ? s.data() : null; render(); }, () => {});
   db.doc('skin/' + today()).onSnapshot(s => { S.skin = s.exists ? s.data() : {}; render(); }, () => {});
   db.doc('goals/nutrition').onSnapshot(s => { S.goals = s.exists ? s.data() : null; render(); }, () => {});
+  db.collection('foods').onSnapshot(s => { S.foods = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.at || 0) - (b.at || 0)); drawFoods(); render(); }, () => {});
   db.collection('lifts').onSnapshot(s => { S.lifts = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); render(); }, () => {});
   db.collection('sessions').onSnapshot(s => { S.sessions = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); if (!S.picked && sess()) S.day = sess().day; render(); }, () => {});
   subMeals();

@@ -16,6 +16,7 @@ Personal gym + food tracker, published as a Claude artifact.
 | `lifts/{exId}` | `{w, log:[{d:"YYYY-MM-DD", w (set-1 weight), r:[reps per set]}]}`, last 30 sessions |
 | `sessions/{YYYY-MM-DD}` | `{day, name, start, end?, min?, sets:{exId:[{w,r,t}]}, beat:{exId:bool}, planned, nEx, watch?:{kcal, hr}}` |
 | `meals/{id}` | `{d:"YYYY-MM-DD", t:"HH:MM", name, kcal, p, c, f, src:"photo"|"chat"|"manual", items?:[{food, grams, kcal}]}` |
+| `foods/{slug}` | `{t, at}`: one remembered food as plain text, e.g. `Nandini slim milk, per 200 ml: <kcal> kcal, P <g> g, C <g> g, F <g> g`. The page feeds every `t` into its photo estimate; a plain "milk" means the ordinary one. Estimates add named products here; the user edits by deleting and re-adding (same name = same id). |
 | `goals/nutrition` | `{kcal, p, c, f}` (grams). |
 | `routine/skin` | `{note?, am:[{id, name, how?, days?:[JS weekdays]}], pm:[…]}`: the Care tab's steps; `days` limits a step to those weekdays (tretinoin starts Mon/Wed/Fri). |
 | `skin/{YYYY-MM-DD}` | `{done:[step ids]}` ticked that day |
@@ -24,7 +25,7 @@ Progression (in the page): set 1 reps ≥ `top` (13, or 20 on light raises) → 
 
 ## Jobs the user will ask for
 
-- **Meal photo sent in chat**: estimate it, then `db_write` a `set` at `meals/<new id>` with `src:"chat"`, today's local date and time.
+- **Meal photo sent in chat**: read `foods` first and use those entries; when the user says how a product differs ("Nandini slim milk"), `db_write` it to `foods/<slug>`. A before photo and an after photo of the same container: eaten = before minus left; no after photo means everything shown was eaten. Estimate it, then `db_write` a `set` at `meals/<new id>` with `src:"chat"`, today's local date and time.
 - **Change the plan**: `db_get plan/current`, edit, `db_write` `set` with its `ifVersion`. Keep exercise ids stable so history follows; new exercise = new id. Update `app/plan.json` to match and commit.
 - **Set nutrition goals** after the user's details: `db_write` `goals/nutrition`.
 - **Review progress**: read `lifts` and `sessions`, swap stuck exercises.
