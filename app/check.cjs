@@ -35,7 +35,7 @@ function mock(seed) {
   const col = (c, f) => ({ where: (a, op, b) => col(c, [a, op, b]), get: async () => { const d = docs(c, f); return { docs: d, size: d.length, empty: !d.length }; }, doc: (id = Math.random().toString(36).slice(2)) => doc(c + '/' + id), onSnapshot: cb => sub(() => { const d = docs(c, f); cb({ docs: d, size: d.length, empty: !d.length, metadata: { fromCache: false } }); }) });
   const sample = Object.assign(async () => ({ text: '' }), {
     json: async (prompt, o) => { window.__prompt = prompt; window.__nimg = [o.images].flat().length; return { name: 'Chicken rice bowl', items: [{ food: 'rice', grams: 220, kcal: 285 }, { food: 'grilled chicken', grams: 150, kcal: 250 }], kcal: 640, protein: 48, carbs: 72, fat: 16, confidence: 'medium', note: 'Cooking oil is the biggest guess.', known: [{ name: 'Slim milk', per: '200 ml', kcal: 90, protein: 7, carbs: 10, fat: 2 }] }; },
-    limits: async () => ({ images: { maxCount: 6, mediaTypes: ['image/jpeg', 'image/png'] } }),
+    limits: async () => ({ images: { maxCount: 4, mediaTypes: ['image/jpeg', 'image/png'] } }),
   });
   window.__store = store;
   window.claude = { use: async n => n === 'db' ? { doc, collection: c => col(c) } : n === 'sample' ? sample : null };
@@ -119,6 +119,12 @@ function mock(seed) {
       assert.match(await page.textContent('#mstat'), /Remembered: Slim milk/);
       await page.waitForFunction(() => window.__store.has('foods/slim-milk'));
       await page.screenshot({ path: path.join(out, 'meal-dialog.png') });
+      // More photos than Claude takes per call: they go as numbered grids.
+      await page.setInputFiles('#padd', [1, 2, 3, 4].map(i => ({ name: `more${i}.png`, mimeType: 'image/png', buffer: png })));
+      assert.equal(await page.locator('#mph li').count(), 6);
+      assert.match(await page.textContent('#pcap'), /4 pictures at a time/);
+      await page.click('#mgo');
+      await page.waitForFunction(() => window.__nimg === 3 && /numbered grids/.test(window.__prompt));
       await page.click('#mealform .primary');
       await page.waitForSelector('.meals li');
       assert.match(await page.textContent('#food'), /Chicken rice bowl/);

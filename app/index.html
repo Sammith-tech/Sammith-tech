@@ -305,7 +305,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <div id="mest">
     <ul class="mph" id="mph"></ul>
     <div class="row2"><label class="ghost filebtn">Add photos<input type="file" id="padd" class="vh" multiple></label><label class="ghost filebtn">Add after photo<input type="file" id="paft" class="vh" multiple></label></div>
-    <p class="note mute">Photos are sorted by the time they were taken. No after photo means you finished everything shown.</p>
+    <p class="note mute">Photos are sorted by the time they were taken. No after photo means you finished everything shown.<span id="pcap"></span></p>
     <button type="button" class="ghost" id="mgo" style="width:100%">Estimate with Claude</button>
     <p id="mstat" class="mute" role="status"></p>
   </div>
@@ -765,10 +765,29 @@ $('#finform').addEventListener('submit', e => {
 let mph = [], pn = 0, mid = null, mctl = null;
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'food';
 const clock = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const maxCall = () => S.img?.maxCount || 4;  // Claude's limit per call; more photos are packed into grids
+const MAXP = 12;
+async function sheets(list) {
+  const max = maxCall(); if (list.length <= max) return list.map(p => p.f);
+  const per = Math.ceil(list.length / max), out = [];
+  for (let i = 0; i < list.length; i += per) out.push(await grid(list.slice(i, i + per), i));
+  return out;
+}
+// Several photos on one picture, each tile numbered like its row.
+async function grid(ps, start) {
+  const cols = Math.min(2, ps.length), T = 900, c = document.createElement('canvas');
+  c.width = cols * T; c.height = Math.ceil(ps.length / cols) * T;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+  for (const [j, p] of ps.entries()) {
+    const bm = await createImageBitmap(p.f, { imageOrientation: 'from-image' }), k = Math.min(T / bm.width, T / bm.height), w = bm.width * k, h = bm.height * k, ox = (j % cols) * T, oy = Math.floor(j / cols) * T;
+    x.drawImage(bm, ox + (T - w) / 2, oy + (T - h) / 2, w, h); bm.close();
+    x.fillStyle = '#000c'; x.fillRect(ox, oy, 150, 76); x.fillStyle = '#fff'; x.font = 'bold 48px sans-serif'; x.fillText('#' + (start + j + 1), ox + 18, oy + 55);
+  }
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+}
 function addPhotos(files, after) {
-  const max = S.img?.maxCount || 6;
   for (const f of files) {
-    if (mph.length >= max) { toast(`Up to ${max} photos per meal.`); break; }
+    if (mph.length >= MAXP) { toast(`Up to ${MAXP} photos per meal.`); break; }
     mph.push({ f, url: URL.createObjectURL(f), after, desc: '', ts: f.lastModified || Date.now(), n: pn++ });
   }
   mph.sort((a, b) => a.ts - b.ts || a.n - b.n);
@@ -777,6 +796,7 @@ function addPhotos(files, after) {
 function drawPhotos() {
   $('#mph').innerHTML = mph.map((p, i) => `<li><img src="${p.url}" alt=""><div><div class="prow"><button type="button" class="tag${p.after ? ' aft' : ''}" data-pa="${i}" aria-label="Photo ${i + 1}, ${p.after ? 'after' : 'before'}. Tap to switch.">${p.after ? 'After' : 'Before'} · ${clock(p.ts)}</button><button type="button" class="prm" data-prm="${i}">Remove</button></div><input data-pd="${i}" value="${esc(p.desc)}" maxlength="200" autocomplete="off" aria-label="Photo ${i + 1} description" placeholder="${p.after ? 'What is left, e.g. a quarter of the curry' : 'What is it, e.g. Nandini slim milk, 1 cup'}"></div></li>`).join('');
   $('#mgo').disabled = !mph.length;
+  $('#pcap').textContent = mph.length > maxCall() ? ` Claude takes ${maxCall()} pictures at a time, so these go as grids with a bit less detail each.` : '';
 }
 function drawFoods() {
   $('#foodlist').innerHTML = S.foods.length ? S.foods.map(x => `<li><span>${esc(x.t)}</span><button type="button" class="prm" data-fdel="${esc(x.id)}">Delete</button></li>`).join('') : '<li class="mute">Nothing saved yet. Estimates add the foods you name, or add your own below.</li>';
@@ -804,15 +824,16 @@ $('#mgo').addEventListener('click', async () => {
   const b = $('#mgo'); b.disabled = true; $('#mstat').textContent = 'Thinking… this can take up to a minute.';
   mctl = new AbortController();
   try {
+    const imgs = await sheets(mph), grids = imgs.length < mph.length;
     const list = mph.map((p, i) => `Photo ${i + 1} (${p.after ? 'after, what is left' : 'before'}, taken ${clock(p.ts)}): ${JSON.stringify(p.desc.slice(0, 200))}`).join('\n');
     const r = await sample.json(`You estimate the nutrition of what one person ate, for a calorie tracker. The photos are attached in time order:
 ${list}
-A "before" photo shows food before eating. An "after" photo shows what is left, usually the same container. What was eaten is the amount before minus the amount left. With no after photo, the person finished everything shown. Use each description from the person: it can name a product or say how much.
+${grids ? 'The photos are combined into numbered grids (#1, #2, ...) to fit; each tile has its photo number in the corner.\n' : ''}A "before" photo shows food before eating. An "after" photo shows what is left, usually the same container. What was eaten is the amount before minus the amount left. With no after photo, the person finished everything shown. Use each description from the person: it can name a product or say how much.
 Identify each food, estimate its portion in grams using the container, plate, hands and utensils for scale, and count visible or typical cooking oil, butter, ghee and sauces.
 The person's own foods. Use them first when a description or photo matches. A plain word like "milk" means the ordinary version, never a special one listed here: ${JSON.stringify(S.foods.slice(-80).map(x => x.t))}
 Reply with only JSON in this shape, numbers for what was eaten, protein, carbs and fat in grams:
 {"name":"short meal name","items":[{"food":"rice","grams":200,"kcal":260}],"kcal":0,"protein":0,"carbs":0,"fat":0,"confidence":"low","note":"one short sentence on what most affects accuracy","known":[{"name":"","per":"","kcal":0,"protein":0,"carbs":0,"fat":0}]}
-"known" lists only specific products or variants the person named (a brand, slim or full-fat, a home recipe) that are not in their own foods above, per one serving or per 100 g or ml. Use label values if a label is visible, otherwise typical ones. Use [] when there are none.`, { images: mph.map(p => p.f), signal: mctl.signal });
+"known" lists only specific products or variants the person named (a brand, slim or full-fat, a home recipe) that are not in their own foods above, per one serving or per 100 g or ml. Use label values if a label is visible, otherwise typical ones. Use [] when there are none.`, { images: imgs, signal: mctl.signal });
     const n = x => Math.max(0, Math.round(Number(x) || 0));
     $('#mname').value = String(r?.name || 'Meal').slice(0, 80); $('#mkcal').value = n(r?.kcal); $('#mp').value = n(r?.protein); $('#mc').value = n(r?.carbs); $('#mf').value = n(r?.fat);
     $('#mitems').textContent = (Array.isArray(r?.items) ? r.items : []).slice(0, 12).map(i => `${String(i.food ?? '').slice(0, 40)} ${n(i.grams)} g`).join(', ');
